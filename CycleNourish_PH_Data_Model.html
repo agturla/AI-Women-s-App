@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CycleNourish PH — Memory Layer Data Model</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --rose:     #E11D74;
+  --rose-d:   #9D1352;
+  --rose-s:   #FDF2F8;
+  --rose-p:   #FCE7F3;
+  --purple:   #7C3AED;
+  --purple-s: #F5F3FF;
+  --teal:     #0891B2;
+  --teal-s:   #ECFEFF;
+  --green:    #059669;
+  --green-s:  #ECFDF5;
+  --amber:    #D97706;
+  --amber-s:  #FFFBEB;
+  --ink:      #0F0A0D;
+  --ink-2:    #3D2B36;
+  --ink-3:    #8B6F7A;
+  --ink-4:    #C4A8B4;
+  --bg:       #F8F4F6;
+  --surface:  #FFFFFF;
+  --line:     #EEE0E8;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 40px 32px 64px;
+}
+
+.page-header {
+  max-width: 960px;
+  margin: 0 auto 48px;
+}
+
+.page-header h1 {
+  font-size: 28px; font-weight: 800; letter-spacing: -0.6px;
+  color: var(--ink); margin-bottom: 8px;
+}
+
+.page-header p {
+  font-size: 15px; color: var(--ink-3); line-height: 1.5; max-width: 560px;
+}
+
+.tag {
+  display: inline-block;
+  background: var(--rose-p); color: var(--rose-d);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 4px 10px; border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+/* ── LAYER SECTIONS ── */
+.layer-section {
+  max-width: 960px; margin: 0 auto 56px;
+}
+
+.layer-title {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px;
+}
+
+.layer-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; color: white; flex-shrink: 0;
+}
+
+.layer-title h2 { font-size: 18px; font-weight: 700; color: var(--ink); }
+.layer-title p  { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+
+.layer-desc {
+  font-size: 14px; color: var(--ink-3); line-height: 1.6;
+  margin-bottom: 20px; max-width: 680px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border-radius: 12px;
+  border-left: 3px solid var(--rose);
+}
+
+/* ── ENTITY GRID ── */
+.entity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.entity-card {
+  background: var(--surface);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  transition: box-shadow 0.2s, transform 0.2s;
+  cursor: default;
+}
+
+.entity-card:hover {
+  box-shadow: 0 8px 24px rgba(15,10,13,0.08);
+  transform: translateY(-2px);
+}
+
+.entity-header {
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.entity-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+
+.entity-header h3 { font-size: 14px; font-weight: 700; color: var(--surface); }
+.entity-header p  { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 1px; }
+
+.entity-fields {
+  padding: 12px 16px 16px;
+}
+
+.field-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.field-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+.field-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 500;
+  color: var(--ink-2);
+  min-width: 120px; flex-shrink: 0;
+}
+
+.field-type {
+  font-size: 10px; font-weight: 700;
+  padding: 2px 7px; border-radius: 4px;
+  flex-shrink: 0; margin-top: 1px;
+}
+
+.ft-pk    { background: #FEF3C7; color: #92400E; }
+.ft-fk    { background: #DBEAFE; color: #1E40AF; }
+.ft-str   { background: #F0FDF4; color: #166534; }
+.ft-int   { background: #F0F9FF; color: #0C4A6E; }
+.ft-arr   { background: #FDF4FF; color: #6B21A8; }
+.ft-bool  { background: #FFF1F2; color: #9F1239; }
+.ft-json  { background: #FFFBEB; color: #78350F; }
+.ft-ts    { background: #F8FAFC; color: #475569; }
+.ft-enum  { background: #EFF6FF; color: #1D4ED8; }
+
+.field-note {
+  font-size: 11px; color: var(--ink-3); line-height: 1.3;
+  flex: 1;
+}
+
+/* ── FLOW DIAGRAM ── */
+.flow-section {
+  max-width: 960px; margin: 0 auto 56px;
+}
+
+.flow-title {
+  font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--ink);
+}
+.flow-sub {
+  font-size: 14px; color: var(--ink-3); margin-bottom: 24px;
+}
+
+.flow-diagram {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 32px;
+  border: 1.5px solid var(--line);
+  overflow-x: auto;
+}
+
+.flow-row {
+  display: flex; align-items: center; gap: 0;
+  margin-bottom: 0;
+}
+
+.flow-node {
+  border-radius: 14px;
+  padding: 14px 18px;
+  min-width: 140px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.flow-node h4 { font-size: 13px; font-weight: 700; }
+.flow-node p  { font-size: 11px; opacity: 0.8; margin-top: 3px; line-height: 1.3; }
+
+.flow-arrow {
+  flex-shrink: 0;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 0 4px;
+  color: var(--ink-4);
+}
+
+.flow-arrow .fa-line {
+  width: 32px; height: 2px;
+  background: var(--line);
+}
+
+.flow-arrow .fa-label {
+  font-size: 9px; color: var(--ink-4); font-weight: 600;
+  margin-top: 4px; white-space: nowrap;
+}
+
+/* ── QUERY EXAMPLES ── */
+.query-section {
+  max-width: 960px; margin: 0 auto 56px;
+}
+
+.query-card {
+  background: var(--surface);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  margin-bottom: 14px;
+}
+
+.query-header {
+  padding: 12px 20px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.query-header .q-emoji { font-size: 18px; }
+.query-header h4 { font-size: 14px; font-weight: 700; color: var(--ink); flex: 1; }
+.query-header .q-tag {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 3px 8px; border-radius: 6px;
+}
+
+.query-body {
+  padding: 0;
+}
+
+.q-question {
+  padding: 12px 20px;
+  font-size: 13px; color: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+  font-style: italic;
+}
+
+.q-code {
+  background: #1A1025;
+  padding: 16px 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; line-height: 1.7;
+  color: #E2D9F3;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.q-code .kw  { color: #F472B6; }
+.q-code .fn  { color: #A78BFA; }
+.q-code .str { color: #86EFAC; }
+.q-code .cmt { color: #6B7280; font-style: italic; }
+.q-code .num { color: #FDE68A; }
+
+.q-result {
+  padding: 12px 20px;
+  font-size: 13px; color: var(--ink-3); line-height: 1.5;
+}
+
+.q-result strong { color: var(--rose); }
+
+/* ── PATTERN ENGINE ── */
+.pattern-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.pattern-card {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 18px;
+  border: 1.5px solid var(--line);
+}
+
+.pattern-card .pc-head {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+}
+.pattern-card .pc-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.pattern-card h4 { font-size: 14px; font-weight: 700; color: var(--ink); }
+.pattern-card p  { font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+.pattern-card .pc-trigger {
+  margin-top: 10px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+  color: var(--ink-4); margin-bottom: 4px;
+}
+.pattern-card .pc-example {
+  font-size: 12px; color: var(--rose-d);
+  background: var(--rose-s); padding: 8px 10px; border-radius: 8px;
+  line-height: 1.4; font-style: italic;
+}
+
+/* ── TECH STACK ── */
+.stack-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.stack-card {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 16px;
+  border: 1.5px solid var(--line);
+}
+
+.stack-card .sc-layer {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.6px; margin-bottom: 8px;
+}
+.stack-card h4 { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.stack-card p  { font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+.stack-card .sc-why {
+  margin-top: 8px; padding: 6px 10px;
+  border-radius: 8px; font-size: 11px; line-height: 1.4; font-weight: 500;
+}
+
+/* ── DIVIDER ── */
+.divider {
+  max-width: 960px; margin: 0 auto 48px;
+  border: none; border-top: 1px solid var(--line);
+}
+
+/* ── PHASE BADGE ── */
+.phase-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700;
+  padding: 4px 10px; border-radius: 6px; margin-right: 6px; margin-bottom: 4px;
+}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="tag">Technical Architecture</div>
+  <h1>The Memory Layer — Data Model</h1>
+  <p>The data model that turns a period tracker into an AI hormone coach. Every entity feeds the pattern engine. The pattern engine feeds the coach. The coach gets smarter with every cycle.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     LAYER 1 — IDENTITY
+══════════════════════════════════════════════ -->
+<div class="layer-section">
+  <div class="layer-title">
+    <div class="layer-num" style="background:var(--rose);">1</div>
+    <div>
+      <h2>Identity Layer</h2>
+      <p>Who the user is and what she told you at onboarding</p>
+    </div>
+  </div>
+
+  <div class="layer-desc">
+    This is the static profile — set at onboarding, occasionally updated. It filters every recommendation from day one, even before behavioral data accumulates. A vegan with cramps gets different recs than a meat-eater without cramps, starting from their very first day.
+  </div>
+
+  <div class="entity-grid">
+
+    <!-- USER -->
+    <div class="entity-card">
+      <div class="entity-header" style="background:linear-gradient(135deg,var(--rose-d),var(--rose));">
+        <div class="entity-icon" style="background:rgba(255,255,255,0.2);">👤</div>
+        <div><h3>User</h3><p>Core identity record</p></div>
+      </div>
+      <div class="entity-fields">
+        <div class="field-row"><span class="field-name">user_id</span><span class="field-type ft-pk">PK</span><span class="field-note">UUID, primary key</span></div>
+        <div class="field-row"><span class="field-name">name</span><span class="field-type ft-str">string</span><span class="field-note">First name only at onboarding</span></div>
+        <div class="field-row"><span class="field-name">age</span><span class="field-type ft-int">int</span><span class="field-note">Affects nutrient targets (RDAs vary by age)</span></div>
+        <div class="field-row"><span class="field-name">health_goals</span><span class="field-type ft-arr">array</span><span class="field-note">reduce_pms, more_energy, manage_cramps, clear_skin, general_wellness</span></div>
+        <div class="field-row"><span class="field-name">dietary_prefs</span><span class="field-type ft-arr">array</span><span class="field-note">vegetarian, vegan, halal, gluten_free, dairy_free, budget_sensitive</span></div>
+        <div class="field-row"><span class="field-name">common_symptoms</span><span class="field-type ft-arr">array</span><span class="field-note">Self-reported at onboarding — used to prime recs from Day 1</span></div>
+        <div class="field-row"><span class="field-name">language</span><span class="field-type ft-enum">enum</span><span class="field-note">en / fil — for V2 Filipino localization</span></div>
+        <div class="field-row"><span class="field-name">created_at</span><span class="field-type ft-ts">timestamp</span><span class="field-note"></span></div>
+      </div>
+    </div>
+
+    <!-- CYCLE PROFILE -->
+    <div class="entity-card">
+      <div class="entity-header" style="background:linear-gradient(135deg,#7C3AED,#9333EA);">
+        <div class="entity-icon" style="background:rgba(255,255,255,0.2);">🔁</div>
+        <div><h3>CycleProfile</h3><p>Learned cycle characteristics</p></div>
+      </div>
+      <div class="entity-fields">
+        <div class="field-row"><span class="field-name">profile_id</span><span class="field-type ft-pk">PK</span><span class="field-note">UUID</span></div>
+        <div class="field-row"><span class="field-name">user_id</span><span class="field-type ft-fk">FK</span><span class="field-note">→ User</span></div>
+        <div class="field-row"><span class="field-name">avg_cycle_length</span><span class="field-type ft-int">int</span><span class="field-note">Starts as user-reported, updates as cycles accumulate</span></div>
+        <div class="field-row"><span class="field-name">avg_period_days</span><span class="field-type ft-int">int</span><span class="field-note">Typical period duration in days</span></div>
+        <div class="field-row"><span class="field-name">cycle_regularity</span><span class="field-type ft-enum">enum</span><span class="field-note">regular / irregular / unknown — affects prediction confidence</span></div>
+        <div class="field-row"><span class="field-name">typical_pms_start</span><span class="field-type ft-int">int</span><span class="field-note">Day of cycle when PMS symptoms typically appear (learned)</span></div>
+        <div class="field-row"><span class="field-name">last_updated</span><span class="field-type ft-ts">timestamp</span><span class="field-note">Recalculated after each completed cycle</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════
+     LAYER 2 — CYCLE TRACKING
+══════════════════════════════════════════════ -->
+<div class="layer-section">
+  <div class="layer-title">
+    <div class="layer-num" style="background:var(--teal);">2</div>
+    <div>
+      <h2>Cycle Tracking Layer</h2>
+      <p>The structural time series — where she is in her cycle at any moment</p>
+    </div>
+  </div>
+
+  <div class="layer-desc">
+    Every recommendation is anchored to a specific cycle and a specific day within it. This layer is the skeleton. Without it, nothing is personalized — you're just giving generic advice. With it, you can say "Day 22 of Cycle 3" and immediately know what hormones are doing, what symptoms are likely, and what the previous two cycles looked like at the same point.
+  </div>
+
+  <div class="entity-grid">
+
+    <!-- CYCLE -->
+    <div class="entity-card">
+      <div class="entity-header" style="background:linear-gradient(135deg,#0891B2,#06B6D4);">
+        <div class="entity-icon" style="background:rgba(255,255,255,0.2);">🌙</div>
+        <div><h3>Cycle</h3><p>One complete menstrual cycle</p></div>
+      </div>
+      <div class="entity-fields">
+        <div class="field-row"><span class="field-name">cycle_id</span><span class="field-type ft-pk">PK</span><span class="field-note">UUID</span></div>
+        <div class="field-row"><span class="field-name">user_id</span><span class="field-type ft-fk">FK</span><span class="field-note">→ User</span></div>
+        <div class="field-row"><span class="field-name">cycle_number</span><span class="field-type ft-int">int</span><span class="field-note">1st, 2nd, 3rd cycle tracked — used for "last cycle" comparisons</span></div>
+        <div class="field-row"><span class="field-name">period_start</span><span class="field-type ft-ts">date</span><span class="field-note">Day 1 — logged by user or confirmed by app</span></div>
+        <div class="field-row"><span class="field-name">period_end</span><span class="field-type ft-ts">date</span><span class="field-note">Null until user logs end of period</span></div>
+        <div class="field-row"><span class="field-name">cycle_length</span><span class="field-type ft-int">int</span><span class="field-note">Calculated from period_start to next cycle's period_start</span></div>
+        <div class="field-row"><span class="field-name">status</span><span class="field-type ft-enum">enum</span><span class="field-note">active / completed</span></div>
+        <div class="field-row"><span class="field-name">phases</span><span class="field-type ft-json">JSON</span><span class="field-note">{menstrual:{1,5}, follicular:{6,13}, ovulatory:{14,16}, luteal:{17,28}} — computed</span></div>
+      </div>
+    </div>
+
+    <!-- DAILY LOG -->
+    <div class="entity-card">
+      <div class="entity-header" style="background:linear-gradient(135deg,#059669,#10B981);">
+        <div class="entity-icon" style="background:rgba(255,255,255,0.2);">📝</div>
+        <div><h3>DailyLog</h3><p>The memory — one row per day logged</p></div>
+      </div>
+      <div class="entity-fields">
+        <div class="field-row"><span class="field-name">log_id</span><span class="field-type ft-pk">PK</span><span class="field-note">UUID</span></div>
+        <div class="field-row"><span class="field-name">user_id</span><span class="field-type ft-fk">FK</span><span class="field-note">→ User</span></div>
+        <div class="field-row"><span class="field-name">cycle_id</span><span class="field-type ft-fk">FK</span><span class="field-note">→ Cycle</span></div>
+        <div class="field-row"><span class="field-name">cycle_day</span><span class="field-type ft-int">int</span><span class="field-note">Day 1–35. Computed from period_start. Core context key.</span></div>
+        <div class="field-row"><span class="field-name">phase</span><span class="field-type ft-enum">enum</span><span class="field-note">menstrual / follicular / ovulatory / luteal</span></div>
+        <div class="field-row"><span class="field-name">symptoms</span><span class="field-type ft-arr">array</span><span class="field-note">cramps, bloating, fatigue, mood_swings, headache, acne, cravings, anxiety, feeling_good</span></div>
+        <div class="field-row"><span class="field-name">symptom_intensity</span><span class="field-type ft-json">JSON</span><span class="field-note">{cramps: 3, fatigue: 2} — 1–5 scale, captured in V2</span></div>
+        <div class="field-row"><span class="field-name">sleep_quality</span><span class="field-type ft-enum">enum</span><span class="field-note">poor / okay / good</span></div>
+        <div class="field-row"><span class="field-name">energy_level</span><span class="field-type ft-int">int</span><span class="field-note">1–5 self-report</span></div>
+        <div class="field-row"><span class="field-name">mood_score</span><span class="field-type ft-int">int</span><span class="field-note">1–5 self-report</span></div>
+        <div class="field-row"><span class="field-name">foods_eaten</span><span class="field-type ft-arr">array</span><span class="field-note">food_ids from Food entity — what she actually ate</span></div>
+        <div class="field-row"><span class="field-name">free_text</span><span class="field-type ft-str">string</span><span class="field-note">Optional — processed by NLP in V2 for additional signals</span></div>
+        <div class="field-row"><span class="field-name">logged_at</span><span class="field-type ft-ts">timestamp</span><span class="field-note">Log time matters — late logs may indicate habit weakness</span></div>
+      </div>
+    </div>
+
+    <!-- RECOMMENDATION LOG -->
+    <div class="entity-card">
+      <div class="entity-header" style="background:linear-gradient(135deg,var(--amber),#F59E0B);">
+        <div class="entity-icon" style="background:rgba(255,255,255,0.2);">💡</div>
+        <div><h3>Recommendation</h3><p>What we sent — and did she follow it?</p></div>
+      </div>
+      <div class="entity-fields">
+        <div class="field-row"><span class="field-name">rec_id</span><span class="field-type ft-pk">PK</span><span class="field-note">UUID</span></div>
+        <div class="field-row"><span class="field-name">user_id</span><span class="field-type ft-fk">FK</span><span class="field-note">→ User</span></div>
+        <div class="field-row"><span class="field-name">log_id</span><span class="field-type ft-fk">FK</span><span class="field-note">→ DailyLog — what triggered this rec</span></div>
+        <div class="field-row"><span class="field-name">rec_date</span><span class="field-type ft-ts">date</span><span class="field-note">Day the rec was delivered</span></div>
+        <div class="field-row"><span class="field-name">foods_recommended</span><span class="field-type ft-arr">array</span><span class="field-note">food_ids of what we suggested</span></div>
+        <div class="field-row"><span class="field-name">meals_suggested</span><span class="field-type ft-json">JSON</span><span class="field-note">{breakfast: meal_id, lunch: meal_id, dinner: meal_id, snack: meal_id}</span></div>
+        <div class="field-row"><span class="field-name">reasoning</span><span class="field-type ft-str">string</span><span class="field-note">Why these foods — shown to user, stored for model training</span></div>
+        <div class="field-row"><span class="field-name">patterns_used</span><span class="field-type ft-arr">array</span><span class="field-note">pattern_ids that influenced this rec — closes the feedback loop</span></div>
+        <div class="field-row"><span class="field-name">foods_eaten_next_day</span><span class="field-type ft-arr">array</span><span class="field-note">Populated from next day's DailyLog.foods_eaten — was rec followed?</span></div>
+        <div class="field-row"><span class="field-name">symptom_delta</span><span class="field-type ft-json">JSON</span><span class="field-note">Change in symptoms day-over-day — did following the rec help?</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════
+     LAYER 3 — FOOD KNOWLEDGE
+══════════════════════════════════════════════ -->
+<div class="layer-section">
+  <div class="layer-title">
+    <div class="layer-num" style="background:var(--green);">3</div>
+    <div>
+      <h2>Food Knowledge Layer</h2>
+      <p>The nutritional database — phase logic, nutrient mapping, Filipino equivalents</p>
+    </div>
+  </div>
+
+  <div class="layer-desc">
+    This is your intellectual property. Built from research, validated by your food database Excel file. Every food has a nutrient profile, phase assignment, symptom benefit map, and dietary tags. When the pattern engine says "she needs magnesium on Day 22," it queries this layer to find the right foods filtered by her preferences.
+  </div>
+
+  <div class="entity-grid">
+
+    <!-- FOOD -->
+    <div class="entity-card">
+      <div class="entity-header" style="background:linear-gradient(135deg,#059669,#10B981);">
+        <div class="entity-icon" style="background:rgba(255,255,255,0.2);">🥗</div>
+        <div><h3>Food</h3><p>Every food in the database</p></div>
+      </div>
+      <div class="entity-fields">
+        <div class="field-row"><span class="field-name">food_id</span><span class="field-type ft-pk">PK</span></div>
+        <div class="field-row"><span class="field-name">name_en</span><span class="field-type ft-str">string</span><span class="field-note">e.g. "Sweet Potato"</span></div>
+        <div class="field-row"><span class="field-name">name_fil</span><span class="field-type ft-str">string</span><span class="field-note">e.g. "Kamote" — V2 Filipino localization</span></div>
+        <div class="field-row"><span class="field-name">category</span><span class="field-type ft-enum">enum</span><span class="field-note">protein / vegetable / fruit / grain / fat / beverage / spice</span></div>
+        <div class="field-row"><span class="field-name">phases</span><span class="field-type ft-arr">array</span><span class="field-note">[1,2,3,4] — which phases this food is recommended in</span></div>
+        <div class="field-row"><span class="field-name">primary_phase</span><span class="field-type ft-int">int</span><span class="field-note">Best phase — used for ranking when multiple foods qualify</span></div>
+        <div class="field-row"><span class="field-name">nutrients</span><span class="field-type ft-arr">array</span><span class="field-note">nutrient_ids — links to Nutrient entity</span></div>
+        <div class="field-row"><span class="field-name">symptom_benefits</span><span class="field-type ft-arr">array</span><span class="field-note">cramps, bloating, fatigue, mood, headache, acne — what this food helps</span></div>
+        <div class="field-row"><span class="field-name">dietary_tags</span><span class="field-type ft-arr">array</span><span class="field-note">vegetarian, vegan, gluten_free, dairy_free, halal</span></div>
+        <div class="field-row"><span class="field-name">budget</span><span class="field-type ft-enum">enum</span><span class="field-note">affordable / mid / premium</span></div>
+        <div class="field-row"><span class="field-name">why_text</span><span class="field-type ft-str">string</span><span class="field-note">Human-readable explanation shown to user — the "why this food"</span></div>
+        <div class="field-row"><span class="field-name">ph_availability</span><span class="field-type ft-enum">enum</span><span class="field-note">everywhere / supermarket / specialty — for PH market relevance scoring</span></div>
+      </div>
+    </div>
+
+    <!-- NUTRIENT -->
+    <div class="entity-card">
+      <div class="entity-header" style="background:linear-gradient(135deg,#7C3AED,#8B5CF6);">
+        <div class="entity-icon" style="background:rgba(255,255,255,0.2);">⚗️</div>
+        <div><h3>Nutrient</h3><p>The science layer</p></div>
+      </div>
+      <div class="entity-fields">
+        <div class="field-row"><span class="field-name">nutrient_id</span><span class="field-type ft-pk">PK</span></div>
+        <div class="field-row"><span class="field-name">name</span><span class="field-type ft-str">string</span><span class="field-note">Magnesium, B6, Tryptophan, Iron, Omega-3…</span></div>
+        <div class="field-row"><span class="field-name">phase_priority</span><span class="field-type ft-arr">array</span><span class="field-note">Which phases need this nutrient most — drives rec weighting</span></div>
+        <div class="field-row"><span class="field-name">symptom_targets</span><span class="field-type ft-arr">array</span><span class="field-note">Symptoms this nutrient addresses</span></div>
+        <div class="field-row"><span class="field-name">daily_target_mg</span><span class="field-type ft-int">int</span><span class="field-note">RDA in mg — used for "you may be deficient" messaging</span></div>
+        <div class="field-row"><span class="field-name">deficiency_signs</span><span class="field-type ft-arr">array</span><span class="field-note">Symptoms that suggest deficiency — used by pattern engine</span></div>
+        <div class="field-row"><span class="field-name">mechanism</span><span class="field-type ft-str">string</span><span class="field-note">Plain language: how it works (shown in Education Hub)</span></div>
+      </div>
+    </div>
+
+    <!-- MEAL -->
+    <div class="entity-card">
+      <div class="entity-header" style="background:linear-gradient(135deg,#E64A19,#FF7043);">
+        <div class="entity-icon" style="background:rgba(255,255,255,0.2);">🍽️</div>
+        <div><h3>Meal</h3><p>Recipe mapped to phase + nutrients</p></div>
+      </div>
+      <div class="entity-fields">
+        <div class="field-row"><span class="field-name">meal_id</span><span class="field-type ft-pk">PK</span></div>
+        <div class="field-row"><span class="field-name">name</span><span class="field-type ft-str">string</span><span class="field-note">e.g. "Tinolang Manok with Malunggay"</span></div>
+        <div class="field-row"><span class="field-name">type</span><span class="field-type ft-enum">enum</span><span class="field-note">breakfast / lunch / dinner / snack</span></div>
+        <div class="field-row"><span class="field-name">phases</span><span class="field-type ft-arr">array</span><span class="field-note">Which phases this meal is good for</span></div>
+        <div class="field-row"><span class="field-name">food_ids</span><span class="field-type ft-arr">array</span><span class="field-note">→ Food — ingredients. Used for dietary tag filtering.</span></div>
+        <div class="field-row"><span class="field-name">key_nutrients</span><span class="field-type ft-arr">array</span><span class="field-note">Primary nutrients this meal delivers</span></div>
+        <div class="field-row"><span class="field-name">symptom_targets</span><span class="field-type ft-arr">array</span><span class="field-note">What symptoms this meal helps — used by recommendation engine</span></div>
+        <div class="field-row"><span class="field-name">prep_minutes</span><span class="field-type ft-int">int</span><span class="field-note">Prep time — filter for busy days</span></div>
+        <div class="field-row"><span class="field-name">budget</span><span class="field-type ft-enum">enum</span><span class="field-note">affordable / mid / premium</span></div>
+        <div class="field-row"><span class="field-name">is_filipino</span><span class="field-type ft-bool">bool</span><span class="field-note">True for Filipino dishes — boosted in V2 Filipino Food Mode</span></div>
+        <div class="field-row"><span class="field-name">save_count</span><span class="field-type ft-int">int</span><span class="field-note">Aggregate saves — popular meals get boosted in ranking</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════
+     LAYER 4 — PATTERN ENGINE
+══════════════════════════════════════════════ -->
+<div class="layer-section">
+  <div class="layer-title">
+    <div class="layer-num" style="background:var(--purple);">4</div>
+    <div>
+      <h2>Pattern Engine Layer</h2>
+      <p>Where the memory becomes intelligence — activated from Cycle 2 onward</p>
+    </div>
+  </div>
+
+  <div class="layer-desc">
+    This is the product moat. After 2+ cycles of DailyLog data, the pattern engine detects recurring correlations: which symptoms appear on which cycle days, which foods correlate with better next-day outcomes, and what "her normal" looks like vs. anomalies. These patterns feed the coach's proactive language — "last month you felt X around now" — which is what makes it feel like a coach rather than a tracker.
+  </div>
+
+  <div class="entity-grid" style="margin-bottom: 28px;">
+
+    <!-- PATTERN -->
+    <div class="entity-card">
+      <div class="entity-header" style="background:linear-gradient(135deg,#6D28D9,#7C3AED);">
+        <div class="entity-icon" style="background:rgba(255,255,255,0.2);">📊</div>
+        <div><h3>Pattern</h3><p>Detected recurring behavior</p></div>
+      </div>
+      <div class="entity-fields">
+        <div class="field-row"><span class="field-name">pattern_id</span><span class="field-type ft-pk">PK</span></div>
+        <div class="field-row"><span class="field-name">user_id</span><span class="field-type ft-fk">FK</span><span class="field-note">→ User — this pattern belongs to one person</span></div>
+        <div class="field-row"><span class="field-name">type</span><span class="field-type ft-enum">enum</span><span class="field-note">symptom_cycle_day / food_outcome / sleep_symptom / phase_mood</span></div>
+        <div class="field-row"><span class="field-name">trigger_day_range</span><span class="field-type ft-json">JSON</span><span class="field-note">{min: 20, max: 23} — cycle days when this pattern fires</span></div>
+        <div class="field-row"><span class="field-name">trigger_symptoms</span><span class="field-type ft-arr">array</span><span class="field-note">Which logged symptoms activate this pattern</span></div>
+        <div class="field-row"><span class="field-name">correlation</span><span class="field-type ft-json">JSON</span><span class="field-note">{food_id: "banana", next_day_mood_delta: +1.2} — what correlates with what</span></div>
+        <div class="field-row"><span class="field-name">confidence</span><span class="field-type ft-int">int</span><span class="field-note">0–100. Needs 2 cycles minimum to reach 60. Below 60 = don't surface.</span></div>
+        <div class="field-row"><span class="field-name">occurrences</span><span class="field-type ft-int">int</span><span class="field-note">How many times detected. More = stronger signal.</span></div>
+        <div class="field-row"><span class="field-name">coach_message</span><span class="field-type ft-str">string</span><span class="field-note">Pre-generated insight message shown to user when pattern fires</span></div>
+        <div class="field-row"><span class="field-name">last_fired</span><span class="field-type ft-ts">timestamp</span><span class="field-note">Don't repeat a pattern message more than once per week</span></div>
+      </div>
+    </div>
+
+    <!-- COACH CONTEXT -->
+    <div class="entity-card">
+      <div class="entity-header" style="background:linear-gradient(135deg,#BE185D,#E11D74);">
+        <div class="entity-icon" style="background:rgba(255,255,255,0.2);">🤖</div>
+        <div><h3>CoachContext</h3><p>What the AI coach knows right now</p></div>
+      </div>
+      <div class="entity-fields">
+        <div class="field-row"><span class="field-name">context_id</span><span class="field-type ft-pk">PK</span></div>
+        <div class="field-row"><span class="field-name">user_id</span><span class="field-type ft-fk">FK</span></div>
+        <div class="field-row"><span class="field-name">generated_at</span><span class="field-type ft-ts">timestamp</span><span class="field-note">Rebuilt daily at 5am</span></div>
+        <div class="field-row"><span class="field-name">current_cycle_day</span><span class="field-type ft-int">int</span></div>
+        <div class="field-row"><span class="field-name">current_phase</span><span class="field-type ft-enum">enum</span></div>
+        <div class="field-row"><span class="field-name">yesterday_symptoms</span><span class="field-type ft-arr">array</span><span class="field-note">From most recent DailyLog</span></div>
+        <div class="field-row"><span class="field-name">active_patterns</span><span class="field-type ft-arr">array</span><span class="field-note">pattern_ids that are currently relevant (confidence ≥ 60)</span></div>
+        <div class="field-row"><span class="field-name">same_day_last_cycle</span><span class="field-type ft-json">JSON</span><span class="field-note">Snapshot of DailyLog from same cycle_day, previous cycle</span></div>
+        <div class="field-row"><span class="field-name">nutrient_focus</span><span class="field-type ft-arr">array</span><span class="field-note">Today's top 3 nutrients — computed from phase + active symptoms + patterns</span></div>
+        <div class="field-row"><span class="field-name">prompt_context</span><span class="field-type ft-str">string</span><span class="field-note">V2: structured context string passed to LLM for natural language generation</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Pattern types -->
+  <p style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:14px;">Pattern types the engine detects</p>
+  <div class="pattern-grid">
+    <div class="pattern-card">
+      <div class="pc-head">
+        <div class="pc-icon" style="background:var(--rose-p);">📅</div>
+        <h4>Symptom × Cycle Day</h4>
+      </div>
+      <p>A symptom appears repeatedly on the same cycle days across multiple cycles.</p>
+      <p class="pc-trigger">Fires when</p>
+      <p class="pc-example">"You've logged cramps on Day 20–22 for the last 2 cycles. Today is Day 20. Starting magnesium-rich foods now."</p>
+    </div>
+    <div class="pattern-card">
+      <div class="pc-head">
+        <div class="pc-icon" style="background:var(--green-s);">🍌</div>
+        <h4>Food → Outcome</h4>
+      </div>
+      <p>Eating a specific food correlates with better mood or fewer symptoms the next day.</p>
+      <p class="pc-trigger">Fires when</p>
+      <p class="pc-example">"On days you ate banana, your next-day mood score was 0.8 points higher on average. Adding it to today."</p>
+    </div>
+    <div class="pattern-card">
+      <div class="pc-head">
+        <div class="pc-icon" style="background:var(--teal-s);">😴</div>
+        <h4>Sleep → Symptoms</h4>
+      </div>
+      <p>Poor sleep in luteal phase correlates with more severe PMS symptoms the following day.</p>
+      <p class="pc-trigger">Fires when</p>
+      <p class="pc-example">"You logged poor sleep last night. On days like this, your anxiety tends to be higher — prioritizing calming foods today."</p>
+    </div>
+    <div class="pattern-card">
+      <div class="pc-head">
+        <div class="pc-icon" style="background:var(--purple-s);">📉</div>
+        <h4>Phase Energy Baseline</h4>
+      </div>
+      <p>Her typical energy level per phase — so the coach knows what's normal vs. unusually low.</p>
+      <p class="pc-trigger">Fires when</p>
+      <p class="pc-example">"Your energy is lower than usual for Day 8 (follicular phase). You normally feel good around now — adding iron-rich foods as a check."</p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════
+     HOW IT ALL CONNECTS
+══════════════════════════════════════════════ -->
+<div class="flow-section">
+  <p class="flow-title">How It All Connects — The Daily Recommendation Flow</p>
+  <p class="flow-sub">Every morning at 5am, this pipeline runs for each active user and produces today's personalized plan.</p>
+  <div class="flow-diagram">
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:center;">
+      <div class="flow-node" style="background:var(--rose-p);border:1.5px solid var(--rose-mid);">
+        <h4 style="color:var(--rose-d);">DailyLog</h4>
+        <p style="color:var(--rose);">Yesterday's symptoms, food, sleep</p>
+      </div>
+      <div style="font-size:20px;color:var(--ink-4);">+</div>
+      <div class="flow-node" style="background:var(--purple-s);border:1.5px solid #C4B5FD;">
+        <h4 style="color:var(--purple);">CycleProfile</h4>
+        <p style="color:#6D28D9;">Phase, cycle day, history</p>
+      </div>
+      <div style="font-size:20px;color:var(--ink-4);">+</div>
+      <div class="flow-node" style="background:var(--teal-s);border:1.5px solid #A5F3FC;">
+        <h4 style="color:var(--teal);">Pattern Engine</h4>
+        <p style="color:#0E7490;">Active patterns for today</p>
+      </div>
+      <div style="font-size:24px;color:var(--rose);font-weight:700;">→</div>
+      <div class="flow-node" style="background:var(--rose);border:1.5px solid var(--rose-d);min-width:160px;">
+        <h4 style="color:white;">CoachContext</h4>
+        <p style="color:rgba(255,255,255,0.8);">Today's nutrient focus + reasoning</p>
+      </div>
+      <div style="font-size:24px;color:var(--rose);font-weight:700;">→</div>
+      <div class="flow-node" style="background:var(--green-s);border:1.5px solid #6EE7B7;">
+        <h4 style="color:var(--green);">Food Query</h4>
+        <p style="color:#047857;">Filter by phase + symptoms + prefs</p>
+      </div>
+      <div style="font-size:24px;color:var(--rose);font-weight:700;">→</div>
+      <div class="flow-node" style="background:var(--amber-s);border:1.5px solid #FDE68A;">
+        <h4 style="color:var(--amber);">Recommendation</h4>
+        <p style="color:#92400E;">Foods + meals + reasoning text</p>
+      </div>
+    </div>
+    <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3);text-align:center;line-height:1.6;">
+      After delivery → next day's DailyLog captures what she ate → <strong style="color:var(--ink);">Recommendation.symptom_delta</strong> is calculated → <strong style="color:var(--ink);">Pattern.confidence</strong> increases → coach gets smarter.
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════
+     EXAMPLE QUERIES
+══════════════════════════════════════════════ -->
+<div class="query-section">
+  <p class="flow-title">What the Coach Asks the Database</p>
+  <p class="flow-sub" style="margin-bottom:20px;">Pseudo-queries that power each key coach behavior. These become your API endpoints.</p>
+
+  <div class="query-card">
+    <div class="query-header">
+      <span class="q-emoji">📅</span>
+      <h4>"Last month you felt X around this time"</h4>
+      <span class="q-tag" style="background:var(--rose-p);color:var(--rose-d);">Memory</span>
+    </div>
+    <div class="query-body">
+      <div class="q-question">"What did this user experience on the same cycle day in her previous cycle?"</div>
+      <div class="q-code"><span class="kw">SELECT</span> symptoms, energy_level, mood_score, foods_eaten
+<span class="kw">FROM</span> DailyLog
+<span class="kw">WHERE</span> user_id = <span class="str">:user_id</span>
+  <span class="kw">AND</span> cycle_day <span class="kw">BETWEEN</span> <span class="fn">:today_day</span> - <span class="num">1</span> <span class="kw">AND</span> <span class="fn">:today_day</span> + <span class="num">1</span>
+  <span class="kw">AND</span> cycle_id = <span class="fn">previous_cycle_id</span>(<span class="str">:user_id</span>)
+<span class="kw">ORDER BY</span> logged_at <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">3</span>;</div>
+      <div class="q-result">Powers: <strong>"Last month around Day 21, you logged cramps and fatigue."</strong> — The simplest, most impactful "memory" feature.</div>
+    </div>
+  </div>
+
+  <div class="query-card">
+    <div class="query-header">
+      <span class="q-emoji">🍌</span>
+      <h4>"Foods that helped her before"</h4>
+      <span class="q-tag" style="background:var(--green-s);color:var(--green);">Learning</span>
+    </div>
+    <div class="query-body">
+      <div class="q-question">"Which foods, when eaten during the luteal phase, correlated with lower symptom scores the next day?"</div>
+      <div class="q-code"><span class="kw">SELECT</span> f.food_id, f.name_en, f.name_fil,
+       <span class="fn">AVG</span>(r.symptom_delta-><span class="str">'mood'</span>) <span class="kw">AS</span> avg_mood_lift,
+       <span class="fn">COUNT</span>(*) <span class="kw">AS</span> data_points
+<span class="kw">FROM</span> Recommendation r
+<span class="kw">JOIN</span> Food f <span class="kw">ON</span> f.food_id = <span class="fn">ANY</span>(r.foods_eaten_next_day)
+<span class="kw">WHERE</span> r.user_id = <span class="str">:user_id</span>
+  <span class="kw">AND</span> r.rec_date <span class="kw">IN</span> (<span class="cmt">-- luteal phase days</span>)
+  <span class="kw">AND</span> r.symptom_delta IS NOT NULL
+<span class="kw">GROUP BY</span> f.food_id
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) >= <span class="num">3</span> <span class="cmt">-- min data points for signal</span>
+<span class="kw">ORDER BY</span> avg_mood_lift <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">5</span>;</div>
+      <div class="q-result">Powers: <strong>"On days you ate banana, your next-day mood was higher than average."</strong> — Real personalization, not assumed from research.</div>
+    </div>
+  </div>
+
+  <div class="query-card">
+    <div class="query-header">
+      <span class="q-emoji">🎯</span>
+      <h4>"Today's food recommendations"</h4>
+      <span class="q-tag" style="background:var(--purple-s);color:var(--purple);">Core Engine</span>
+    </div>
+    <div class="query-body">
+      <div class="q-question">"Which foods should I recommend today, given her phase, today's symptoms, and her dietary preferences?"</div>
+      <div class="q-code"><span class="kw">SELECT</span> f.food_id, f.name_en, f.name_fil, f.why_text,
+       <span class="fn">score</span>(f, ctx) <span class="kw">AS</span> relevance_score
+<span class="kw">FROM</span> Food f, CoachContext ctx
+<span class="kw">WHERE</span> ctx.user_id = <span class="str">:user_id</span>
+  <span class="kw">AND</span> <span class="fn">:current_phase</span> = <span class="fn">ANY</span>(f.phases)
+  <span class="kw">AND</span> f.symptom_benefits && ctx.yesterday_symptoms <span class="cmt">-- overlaps</span>
+  <span class="kw">AND</span> f.dietary_tags ⊇ user.dietary_prefs        <span class="cmt">-- includes all prefs</span>
+  <span class="kw">AND</span> f.budget <= user.budget_sensitivity
+  <span class="kw">AND</span> f.food_id NOT IN (                          <span class="cmt">-- avoid repeating same 3 foods</span>
+    <span class="kw">SELECT</span> <span class="fn">UNNEST</span>(foods_recommended)
+    <span class="kw">FROM</span> Recommendation
+    <span class="kw">WHERE</span> user_id = <span class="str">:user_id</span>
+    <span class="kw">AND</span> rec_date >= <span class="fn">NOW</span>() - <span class="str">'3 days'</span>::interval
+  )
+<span class="kw">ORDER BY</span> relevance_score <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">8</span>;</div>
+      <div class="q-result">The <code>score()</code> function weights: <strong>phase match</strong> (base) + <strong>symptom overlap</strong> (+30%) + <strong>active pattern match</strong> (+20%) + <strong>personal outcome history</strong> (+25%) + <strong>Filipino availability</strong> (+10% in V2).</div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════
+     TECH STACK
+══════════════════════════════════════════════ -->
+<div class="flow-section">
+  <p class="flow-title">Recommended Tech Stack — Personal Project to Scale</p>
+  <p class="flow-sub" style="margin-bottom:20px;">Built to start fast, scale without rewriting.</p>
+  <div class="stack-grid">
+    <div class="stack-card">
+      <div class="sc-layer" style="color:var(--rose);">Frontend</div>
+      <h4>React Native</h4>
+      <p>One codebase, iOS + Android. Critical for PH market where Android dominates.</p>
+      <div class="sc-why" style="background:var(--rose-s);color:var(--rose-d);">Solo/small team — don't build two native apps.</div>
+    </div>
+    <div class="stack-card">
+      <div class="sc-layer" style="color:var(--teal);">Database</div>
+      <h4>PostgreSQL + Supabase</h4>
+      <p>Relational DB handles the JOINs this data model needs. Supabase gives auth + realtime free.</p>
+      <div class="sc-why" style="background:var(--teal-s);color:var(--teal);">Open source. Scales. Cheaper than Firebase at volume.</div>
+    </div>
+    <div class="stack-card">
+      <div class="sc-layer" style="color:var(--purple);">Backend</div>
+      <h4>Node.js + Express</h4>
+      <p>REST API for mobile app. Cron job for daily 5am recommendation pipeline.</p>
+      <div class="sc-why" style="background:var(--purple-s);color:var(--purple);">Fast to build, easy to hire for in PH market.</div>
+    </div>
+    <div class="stack-card">
+      <div class="sc-layer" style="color:var(--green);">Pattern Engine (MVP)</div>
+      <h4>SQL + simple aggregations</h4>
+      <p>The queries above. No ML needed for MVP. Simple averages and overlap detection.</p>
+      <div class="sc-why" style="background:var(--green-s);color:var(--green);">Don't over-engineer. SQL is enough for 2–3 cycle patterns.</div>
+    </div>
+    <div class="stack-card">
+      <div class="sc-layer" style="color:var(--amber);">AI Coach (V2)</div>
+      <h4>Claude API</h4>
+      <p>Pass CoachContext.prompt_context to Claude. Get back natural, personalized daily message.</p>
+      <div class="sc-why" style="background:var(--amber-s);color:var(--amber);">Don't build this until you have 3+ cycles of real user data.</div>
+    </div>
+    <div class="stack-card">
+      <div class="sc-layer" style="color:var(--ink-3);">Notifications</div>
+      <h4>Expo Push + Firebase</h4>
+      <p>Daily check-in reminder at 9pm. Phase transition alerts. Gentle, not spammy.</p>
+      <div class="sc-why" style="background:var(--bg);color:var(--ink-2);">The notification is the habit hook — design it carefully.</div>
+    </div>
+  </div>
+</div>
+
+<div style="max-width:960px;margin:0 auto;background:var(--rose);border-radius:20px;padding:28px 32px;display:flex;align-items:center;gap:20px;">
+  <div style="font-size:36px;flex-shrink:0;">🌸</div>
+  <div>
+    <p style="font-size:16px;font-weight:700;color:white;margin-bottom:6px;">The data moat summary</p>
+    <p style="font-size:14px;color:rgba(255,255,255,0.85);line-height:1.5;">After 1,000 Filipino women complete 3 cycles each, you'll have 3,000 cycles × 28 daily logs = <strong>84,000 DailyLog rows</strong> of real Filipino women's cycle–symptom–food data. No app in the Philippines has this. That dataset is the product's true defensibility — not the UI, not the AI.</p>
+  </div>
+</div>
+
+</body>
+</html>

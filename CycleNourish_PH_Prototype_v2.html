@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CycleNourish PH — v2 Prototype</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --rose:       #E11D74;
+  --rose-dark:  #9D1352;
+  --rose-mid:   #F472B6;
+  --rose-soft:  #FDF2F8;
+  --rose-pale:  #FCE7F3;
+  --ink:        #0F0A0D;
+  --ink-2:      #3D2B36;
+  --ink-3:      #8B6F7A;
+  --ink-4:      #C4A8B4;
+  --surface:    #FFFFFF;
+  --bg:         #F8F4F6;
+  --line:       #F0E8EC;
+  --green:      #059669;
+  --green-soft: #ECFDF5;
+  --amber:      #D97706;
+  --amber-soft: #FFFBEB;
+  --purple:     #7C3AED;
+  --purple-soft:#F5F3FF;
+  --teal:       #0891B2;
+  --teal-soft:  #ECFEFF;
+  --r:          16px;
+  --r-lg:       24px;
+  --r-xl:       32px;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #E8D5DF;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* ── PHONE SHELL ── */
+.phone {
+  width: 393px;
+  height: 852px;
+  background: var(--bg);
+  border-radius: 54px;
+  overflow: hidden;
+  position: relative;
+  box-shadow:
+    0 0 0 2px rgba(255,255,255,0.6),
+    0 40px 100px rgba(157,19,82,0.25),
+    0 12px 32px rgba(0,0,0,0.15);
+}
+
+.phone::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 126px; height: 34px;
+  background: #0F0A0D;
+  border-radius: 0 0 22px 22px;
+  z-index: 999;
+}
+
+/* ── SCREENS ── */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  animation: fadeIn 0.25s ease;
+}
+.screen.active { display: flex; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-body::-webkit-scrollbar { display: none; }
+
+/* ── TYPE SYSTEM ── */
+.t-display { font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -0.8px; color: var(--ink); }
+.t-title   { font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -0.4px; color: var(--ink); }
+.t-heading { font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--ink); }
+.t-body    { font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--ink-2); }
+.t-small   { font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--ink-3); }
+.t-label   { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--ink-3); }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: 0 1px 3px rgba(15,10,13,0.06), 0 4px 12px rgba(15,10,13,0.04);
+}
+
+/* ── BUTTONS ── */
+.btn {
+  border: none; cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  border-radius: 50px;
+  transition: opacity 0.15s, transform 0.12s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn:active { opacity: 0.8; transform: scale(0.97); }
+
+.btn-rose {
+  background: var(--rose);
+  color: white;
+  padding: 16px 24px;
+  font-size: 15px;
+  width: 100%;
+  box-shadow: 0 4px 14px rgba(225,29,116,0.3);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--rose);
+  padding: 14px 24px;
+  font-size: 14px;
+  width: 100%;
+  border: 1.5px solid var(--rose-pale);
+}
+
+.btn-surface {
+  background: var(--surface);
+  color: var(--ink);
+  padding: 12px 20px;
+  font-size: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+/* ── PILL / CHIP ── */
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 12px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Inter', sans-serif;
+  background: var(--surface);
+  color: var(--ink-2);
+  border-color: var(--line);
+}
+.pill.on {
+  background: var(--rose-pale);
+  color: var(--rose-dark);
+  border-color: var(--rose-mid);
+}
+.pill.sm { padding: 5px 10px; font-size: 11px; }
+
+/* ── BOTTOM NAV ── */
+.nav-bar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 76px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  padding: 0 8px 12px;
+  z-index: 90;
+}
+
+.nav-btn {
+  flex: 1; border: none; background: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 4px;
+  transition: all 0.15s;
+  border-radius: 12px;
+  font-family: 'Inter', sans-serif;
+  position: relative;
+}
+
+.nav-btn .nav-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--rose);
+  position: absolute;
+  bottom: 2px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.nav-btn.active .nav-dot { opacity: 1; }
+
+.nav-icon {
+  font-size: 22px;
+  transition: transform 0.2s;
+  filter: grayscale(1) opacity(0.45);
+}
+.nav-btn.active .nav-icon {
+  filter: none;
+  transform: scale(1.08) translateY(-1px);
+}
+
+.nav-label {
+  font-size: 10px; font-weight: 500;
+  color: var(--ink-4);
+}
+.nav-btn.active .nav-label {
+  color: var(--rose);
+  font-weight: 700;
+}
+
+/* ══════════════════════════════════════════
+   SPLASH
+══════════════════════════════════════════ */
+#splash {
+  background: var(--surface);
+  justify-content: flex-end;
+  padding-bottom: 40px;
+}
+
+.splash-hero {
+  flex: 1;
+  background: linear-gradient(175deg, #FDF2F8 0%, #FCE7F3 50%, #FBBAD8 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 32px 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.splash-hero::before {
+  content: '';
+  position: absolute;
+  width: 340px; height: 340px;
+  border-radius: 50%;
+  background: rgba(225,29,116,0.07);
+  top: -80px; right: -100px;
+}
+
+.splash-hero::after {
+  content: '';
+  position: absolute;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: rgba(225,29,116,0.05);
+  bottom: 20px; left: -60px;
+}
+
+.app-icon {
+  width: 88px; height: 88px;
+  background: white;
+  border-radius: 26px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 44px;
+  margin-bottom: 32px;
+  box-shadow: 0 8px 32px rgba(225,29,116,0.18);
+  position: relative; z-index: 1;
+}
+
+.splash-hero .t-display {
+  text-align: center;
+  color: var(--ink);
+  margin-bottom: 12px;
+  position: relative; z-index: 1;
+}
+
+.splash-hero .t-body {
+  text-align: center;
+  max-width: 260px;
+  position: relative; z-index: 1;
+}
+
+.splash-cta {
+  padding: 20px 28px 0;
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+/* ══════════════════════════════════════════
+   ONBOARDING
+══════════════════════════════════════════ */
+#onboard { background: var(--surface); }
+
+.ob-top {
+  padding: 52px 28px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ob-steps {
+  display: flex; gap: 6px; margin-bottom: 24px;
+}
+.ob-step {
+  height: 3px; border-radius: 2px; flex: 1;
+  background: var(--line); transition: background 0.3s;
+}
+.ob-step.done { background: var(--rose); }
+
+.ob-top .t-small { color: var(--rose); font-weight: 600; margin-bottom: 6px; }
+
+.ob-body { padding: 24px 28px; overflow-y: auto; flex: 1; }
+
+.field-label {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.6px; text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 8px; margin-top: 20px;
+}
+.field-label:first-child { margin-top: 0; }
+
+.field-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r);
+  font-size: 15px;
+  font-family: 'Inter', sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+  outline: none;
+  transition: border-color 0.2s;
+  appearance: none;
+}
+.field-input:focus { border-color: var(--rose); }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.ob-footer {
+  padding: 16px 28px 28px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+/* ══════════════════════════════════════════
+   HOME
+══════════════════════════════════════════ */
+#home { background: var(--bg); }
+
+.home-header {
+  background: var(--surface);
+  padding: 52px 24px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.home-top-row {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.home-top-row .greeting { font-size: 13px; color: var(--ink-3); margin-bottom: 3px; }
+.home-top-row .user-name { font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -0.4px; }
+
+.avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--rose-pale);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+
+/* Phase pill row */
+.phase-row {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.phase-row::-webkit-scrollbar { display: none; }
+
+.phase-pill {
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--r);
+  border: 1.5px solid transparent;
+  cursor: pointer;
+}
+.phase-pill.current {
+  background: var(--rose);
+  border-color: var(--rose);
+}
+.phase-pill.current .pp-name { color: white; font-weight: 700; }
+.phase-pill.current .pp-sub  { color: rgba(255,255,255,0.75); }
+.phase-pill:not(.current) { background: var(--surface); border-color: var(--line); }
+.phase-pill:not(.current) .pp-name { color: var(--ink-2); font-weight: 600; }
+.phase-pill:not(.current) .pp-sub  { color: var(--ink-4); }
+
+.pp-icon { font-size: 18px; }
+.pp-name { font-size: 13px; line-height: 1; }
+.pp-sub  { font-size: 10px; }
+
+/* Home body */
+.home-body { padding: 20px 20px 88px; }
+
+.section-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px; margin-top: 24px;
+}
+.section-row:first-child { margin-top: 0; }
+.section-row .t-heading { font-size: 16px; }
+.see-all-btn {
+  font-size: 13px; font-weight: 600; color: var(--rose);
+  background: none; border: none; cursor: pointer;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Checkin banner */
+.checkin-banner {
+  background: var(--rose);
+  border-radius: var(--r-lg);
+  padding: 16px 20px;
+  display: flex; align-items: center; gap: 14px;
+  cursor: pointer;
+  margin-bottom: 20px;
+  transition: opacity 0.15s;
+}
+.checkin-banner:active { opacity: 0.9; }
+.checkin-banner .cb-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.checkin-banner .cb-text h4 { font-size: 14px; font-weight: 700; color: white; }
+.checkin-banner .cb-text p  { font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px; }
+.checkin-banner .cb-arrow   { margin-left: auto; color: rgba(255,255,255,0.6); font-size: 18px; }
+
+/* Cycle summary card */
+.cycle-card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  display: flex; gap: 20px; align-items: center;
+  margin-bottom: 20px;
+}
+
+.cycle-ring { flex-shrink: 0; position: relative; }
+.cycle-ring svg { display: block; }
+.ring-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.ring-center .rc-num  { font-size: 18px; font-weight: 800; color: var(--rose); line-height: 1; }
+.ring-center .rc-unit { font-size: 9px; font-weight: 600; color: var(--ink-3); letter-spacing: 0.3px; }
+
+.cycle-info { flex: 1; }
+.cycle-info h4 { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.cycle-info p  { font-size: 13px; color: var(--ink-3); line-height: 1.4; }
+
+.next-period-tag {
+  display: inline-block;
+  margin-top: 10px;
+  background: var(--rose-soft);
+  color: var(--rose);
+  font-size: 11px; font-weight: 700;
+  padding: 5px 10px; border-radius: 8px;
+}
+
+/* Top foods row */
+.foods-scroll {
+  display: flex; gap: 10px; overflow-x: auto;
+  scrollbar-width: none; padding-bottom: 4px;
+}
+.foods-scroll::-webkit-scrollbar { display: none; }
+
+.food-tile {
+  flex-shrink: 0; width: 104px;
+  background: var(--surface);
+  border-radius: var(--r);
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s;
+  border: 1.5px solid var(--line);
+}
+.food-tile:active { transform: scale(0.95); }
+.food-tile .ft-emoji { font-size: 32px; margin-bottom: 8px; }
+.food-tile .ft-name  { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+.food-tile .ft-sub   { font-size: 10px; color: var(--ink-3); margin-top: 3px; }
+
+/* Tip */
+.tip-strip {
+  background: var(--amber-soft);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  display: flex; gap: 10px; align-items: flex-start;
+  border: 1px solid #FDE68A;
+  margin-bottom: 20px;
+}
+.tip-strip .ti-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.tip-strip .ti-text { font-size: 13px; color: #78350F; line-height: 1.4; font-weight: 500; }
+
+/* Meal preview */
+.meal-preview {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s;
+  border: 1.5px solid var(--line);
+}
+.meal-preview:active { transform: scale(0.98); }
+.meal-preview-img {
+  height: 130px;
+  background: linear-gradient(135deg, #FDE8F0, #FBBAD8);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 52px;
+  position: relative;
+}
+.meal-phase-tag {
+  position: absolute; top: 10px; left: 10px;
+  background: var(--rose); color: white;
+  font-size: 10px; font-weight: 700;
+  padding: 4px 10px; border-radius: 50px;
+}
+.meal-preview-body { padding: 14px 16px; }
+.meal-preview-body h4 { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.meal-preview-body p  { font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+.meal-tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.meal-tag {
+  font-size: 10px; font-weight: 700;
+  padding: 3px 9px; border-radius: 50px;
+}
+.mt-nutrient { background: var(--rose-soft); color: var(--rose-dark); }
+.mt-green    { background: var(--green-soft); color: var(--green); }
+.mt-teal     { background: var(--teal-soft); color: var(--teal); }
+
+/* ══════════════════════════════════════════
+   FOODS
+══════════════════════════════════════════ */
+#foods { background: var(--bg); }
+
+.foods-header {
+  background: var(--surface);
+  padding: 52px 24px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.foods-header .t-title { margin-bottom: 4px; }
+
+.phase-tabs-row {
+  display: flex; gap: 4px;
+  background: var(--bg);
+  border-radius: var(--r);
+  padding: 4px;
+  margin-top: 14px;
+}
+
+.ptab {
+  flex: 1; text-align: center;
+  padding: 8px 4px;
+  border-radius: 10px;
+  font-size: 11px; font-weight: 600;
+  color: var(--ink-3);
+  cursor: pointer; background: none; border: none;
+  transition: all 0.2s; font-family: 'Inter', sans-serif;
+  line-height: 1.3;
+}
+.ptab.active {
+  background: var(--surface);
+  color: var(--rose);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+.foods-body { padding: 16px 20px 88px; }
+
+.filter-row {
+  display: flex; gap: 7px; overflow-x: auto;
+  scrollbar-width: none; padding-bottom: 4px; margin-bottom: 20px;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+
+.section-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.7px;
+  text-transform: uppercase; color: var(--ink-3);
+  margin-bottom: 12px;
+}
+
+/* Food rec card */
+.frec {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  margin-bottom: 10px;
+  display: flex; gap: 14px; align-items: flex-start;
+  cursor: pointer; transition: transform 0.15s;
+  border: 1.5px solid transparent;
+}
+.frec:active { transform: scale(0.98); }
+
+.frec-icon {
+  width: 50px; height: 50px; border-radius: 14px;
+  background: var(--rose-soft);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; flex-shrink: 0;
+}
+
+.frec-body { flex: 1; min-width: 0; }
+.frec-body h4 { font-size: 15px; font-weight: 700; color: var(--ink); }
+.frec-body p  { font-size: 12px; color: var(--ink-3); margin-top: 3px; line-height: 1.4; }
+.frec-tags    { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+
+.ftag {
+  font-size: 10px; font-weight: 700;
+  padding: 3px 8px; border-radius: 50px;
+}
+.ftag-rose   { background: var(--rose-soft); color: var(--rose-dark); }
+.ftag-green  { background: var(--green-soft); color: var(--green); }
+.ftag-teal   { background: var(--teal-soft); color: var(--teal); }
+.ftag-purple { background: var(--purple-soft); color: var(--purple); }
+
+.frec-arrow { color: var(--ink-4); font-size: 18px; margin-left: auto; align-self: center; flex-shrink: 0; }
+
+/* Avoid section */
+.avoid-card {
+  background: #FFF5F6;
+  border-radius: var(--r-lg);
+  border: 1.5px solid #FFD6E0;
+  padding: 16px;
+  margin-top: 8px;
+}
+.avoid-card h5 {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+  text-transform: uppercase; color: #BE123C;
+  margin-bottom: 14px;
+}
+.avoid-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 8px 0;
+  border-top: 1px solid #FFE4E8;
+}
+.avoid-item:first-of-type { border-top: none; padding-top: 0; }
+.avoid-x { color: #FB7185; font-size: 13px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+.avoid-item .ai-name { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.avoid-item .ai-why  { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+
+/* ══════════════════════════════════════════
+   MEALS
+══════════════════════════════════════════ */
+#meals { background: var(--bg); }
+
+.meals-header {
+  background: var(--surface);
+  padding: 52px 24px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.mtype-row {
+  display: flex; gap: 7px; overflow-x: auto;
+  scrollbar-width: none; padding-bottom: 2px; margin-top: 14px;
+}
+.mtype-row::-webkit-scrollbar { display: none; }
+
+.mtab {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border-radius: 50px;
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--ink-3);
+  font-family: 'Inter', sans-serif; transition: all 0.15s;
+}
+.mtab.active {
+  background: var(--rose); color: white; border-color: var(--rose);
+}
+
+.meals-body { padding: 16px 20px 88px; }
+
+.meal-card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  margin-bottom: 14px;
+  cursor: pointer;
+  transition: transform 0.15s;
+  border: 1.5px solid var(--line);
+}
+.meal-card:active { transform: scale(0.98); }
+
+.mc-img {
+  height: 152px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 60px;
+  position: relative;
+}
+
+.mc-type-tag {
+  position: absolute; top: 12px; left: 12px;
+  background: rgba(15,10,13,0.65);
+  backdrop-filter: blur(6px);
+  color: white; font-size: 10px; font-weight: 700;
+  padding: 4px 10px; border-radius: 50px;
+}
+
+.mc-save {
+  position: absolute; top: 10px; right: 12px;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,0.85);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; cursor: pointer;
+}
+
+.mc-body { padding: 16px 18px 18px; }
+.mc-body h3 { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+.mc-body .mc-ing { font-size: 12px; color: var(--ink-3); line-height: 1.5; margin-bottom: 12px; }
+
+.mc-meta { display: flex; gap: 7px; flex-wrap: wrap; }
+.mc-meta-tag {
+  font-size: 11px; font-weight: 600; padding: 4px 10px;
+  border-radius: 50px;
+}
+.mmt-time    { background: var(--amber-soft); color: var(--amber); }
+.mmt-nut     { background: var(--rose-soft);  color: var(--rose-dark); }
+.mmt-diet    { background: var(--green-soft);  color: var(--green); }
+
+/* ══════════════════════════════════════════
+   TRACKER
+══════════════════════════════════════════ */
+#tracker { background: var(--bg); }
+
+.tracker-header {
+  background: var(--surface);
+  padding: 52px 24px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tracker-body { padding: 16px 20px 88px; }
+
+/* Calendar */
+.cal-card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.cal-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px;
+}
+.cal-nav h4 { font-size: 16px; font-weight: 700; color: var(--ink); }
+.cal-nav-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1.5px solid var(--line); background: var(--bg);
+  cursor: pointer; font-size: 15px; color: var(--ink-2);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
+}
+
+.cal-wday {
+  text-align: center; font-size: 10px; font-weight: 700;
+  color: var(--ink-4); padding: 4px 0; letter-spacing: 0.3px;
+}
+
+.cal-day {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 1px auto; font-size: 12px; font-weight: 500;
+  color: var(--ink); cursor: pointer; position: relative;
+}
+.cal-day.p1 { background: #FFD6E0; color: #9D1352; font-weight: 700; }
+.cal-day.p2 { background: #CCFBF1; color: #065F46; font-weight: 600; }
+.cal-day.p3 { background: #FED7AA; color: #92400E; font-weight: 600; }
+.cal-day.p4 { background: #EDE9FE; color: #4C1D95; font-weight: 600; }
+.cal-day.today::after {
+  content: '';
+  position: absolute;
+  inset: -3px; border-radius: 50%;
+  border: 2px solid var(--rose);
+}
+.cal-day.dim { color: var(--ink-4); background: transparent; font-weight: 400; }
+
+.cal-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.cl-item { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; color: var(--ink-3); }
+.cl-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+/* Log card */
+.log-card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.log-card h4 { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 16px; }
+
+.sym-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+}
+
+.sym-btn {
+  border: 1.5px solid var(--line);
+  border-radius: var(--r);
+  padding: 12px 8px;
+  text-align: center;
+  cursor: pointer; background: var(--bg);
+  transition: all 0.15s; font-family: 'Inter', sans-serif;
+}
+.sym-btn.on { background: var(--rose-pale); border-color: var(--rose-mid); }
+.sym-btn .sb-emoji { font-size: 22px; display: block; margin-bottom: 4px; }
+.sym-btn .sb-label { font-size: 10px; font-weight: 600; color: var(--ink-2); }
+
+/* Insight */
+.insight-card {
+  background: var(--purple-soft);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  display: flex; gap: 10px;
+  border: 1px solid #DDD6FE;
+}
+.insight-card .ins-icon { font-size: 18px; flex-shrink: 0; }
+.insight-card .ins-text { font-size: 13px; color: #3730A3; line-height: 1.4; font-weight: 500; }
+
+/* ══════════════════════════════════════════
+   PROFILE
+══════════════════════════════════════════ */
+#profile { background: var(--bg); }
+
+.prof-header {
+  background: var(--surface);
+  padding: 52px 24px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.prof-row {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 20px;
+}
+.prof-avatar {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: var(--rose-pale);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; flex-shrink: 0;
+  border: 2px solid var(--rose-mid);
+}
+.prof-row h2 { font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -0.3px; }
+.prof-row p  { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+
+.stats-bar {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1px; background: var(--line);
+  border-radius: var(--r); overflow: hidden;
+}
+.stat-box {
+  background: var(--surface);
+  padding: 14px 12px; text-align: center;
+}
+.stat-box .sv { font-size: 20px; font-weight: 800; color: var(--rose); }
+.stat-box .sl { font-size: 10px; font-weight: 600; color: var(--ink-3); margin-top: 3px; }
+
+.prof-body { padding: 16px 20px 88px; }
+
+.settings-card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.settings-card .sg-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.7px;
+  text-transform: uppercase; color: var(--ink-3);
+  padding: 16px 18px 8px;
+}
+.si {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+  cursor: pointer; transition: background 0.12s;
+}
+.si:active { background: var(--bg); }
+.si .si-icon {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: var(--rose-soft);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.si .si-text { flex: 1; }
+.si .si-text h4 { font-size: 14px; font-weight: 600; color: var(--ink); }
+.si .si-text p  { font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+.si .si-arrow { color: var(--ink-4); font-size: 15px; }
+
+.coming-soon-badge {
+  background: var(--rose-pale); color: var(--rose);
+  font-size: 9px; font-weight: 800; letter-spacing: 0.5px;
+  text-transform: uppercase; padding: 4px 8px; border-radius: 6px;
+}
+
+/* ══════════════════════════════════════════
+   FOOD DETAIL DRAWER
+══════════════════════════════════════════ */
+.drawer-overlay {
+  position: absolute; inset: 0;
+  background: rgba(15,10,13,0.5);
+  z-index: 200;
+  display: none; align-items: flex-end;
+  backdrop-filter: blur(2px);
+}
+.drawer-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+
+.drawer {
+  background: var(--surface);
+  border-radius: 28px 28px 0 0;
+  padding: 0 24px 36px;
+  width: 100%;
+  max-height: 78%;
+  overflow-y: auto; scrollbar-width: none;
+}
+.drawer::-webkit-scrollbar { display: none; }
+
+.drawer-handle {
+  width: 36px; height: 4px;
+  background: var(--line); border-radius: 2px;
+  margin: 14px auto 20px;
+}
+
+.drawer-emoji-bg {
+  width: 68px; height: 68px; border-radius: 20px;
+  background: var(--rose-soft);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; margin-bottom: 14px;
+}
+
+.drawer h3 { font-size: 22px; font-weight: 800; color: var(--ink); letter-spacing: -0.3px; }
+.drawer-sub { font-size: 13px; color: var(--rose); font-weight: 600; margin: 4px 0 20px; }
+
+.drow {
+  background: var(--bg);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.drow .dr-label { font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--ink-3); margin-bottom: 5px; }
+.drow .dr-val   { font-size: 14px; color: var(--ink); line-height: 1.4; }
+
+.drow.rose-bg { background: var(--rose-soft); }
+.drow.rose-bg .dr-label { color: var(--rose-dark); }
+
+.drow.green-bg { background: var(--green-soft); }
+.drow.green-bg .dr-label { color: var(--green); }
+
+/* ══════════════════════════════════════════
+   SYMPTOM MODAL
+══════════════════════════════════════════ */
+#sym-modal .drawer { padding-bottom: 28px; }
+
+/* Toast */
+.toast {
+  position: absolute;
+  bottom: 88px; left: 20px; right: 20px;
+  background: var(--ink);
+  color: white; border-radius: 14px;
+  padding: 14px 18px;
+  font-size: 14px; font-weight: 600;
+  display: flex; align-items: center; gap: 10px;
+  z-index: 300;
+  animation: toastIn 0.25s ease, toastOut 0.3s ease 2.2s forwards;
+}
+@keyframes toastIn { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform:none; } }
+@keyframes toastOut { to { opacity:0; transform: translateY(8px); } }
+</style>
+</head>
+<body>
+<div class="phone">
+
+<!-- ═══════════ SPLASH ═══════════ -->
+<div id="splash" class="screen active">
+  <div class="splash-hero">
+    <div class="app-icon">🌸</div>
+    <p class="t-display">CycleNourish<br>PH</p>
+    <p class="t-body" style="margin-top:12px;color:var(--ink-3);">Eat right for every phase of your cycle — personalized, science-backed, Filipino.</p>
+  </div>
+  <div class="splash-cta">
+    <button class="btn btn-rose" onclick="go('onboard')">Get Started →</button>
+    <button class="btn btn-ghost" onclick="go('home')">I already have an account</button>
+  </div>
+</div>
+
+<!-- ═══════════ ONBOARDING ═══════════ -->
+<div id="onboard" class="screen">
+  <div class="ob-top">
+    <div class="ob-steps">
+      <div class="ob-step done"></div>
+      <div class="ob-step done"></div>
+      <div class="ob-step"></div>
+    </div>
+    <p class="t-small">Step 2 of 3</p>
+    <p class="t-title" style="margin-top:6px;">Your cycle, your plan</p>
+    <p class="t-body" style="margin-top:6px;">This takes 60 seconds. We'll use it to personalize every recommendation.</p>
+  </div>
+  <div class="ob-body scroll-body">
+    <p class="field-label">Last period start date</p>
+    <input class="field-input" type="date" value="2026-06-25">
+
+    <p class="field-label">Average cycle length</p>
+    <select class="field-input">
+      <option>28 days (most common)</option>
+      <option>21–24 days (short)</option>
+      <option>25–27 days</option>
+      <option>29–32 days</option>
+      <option>33+ days (long)</option>
+    </select>
+
+    <p class="field-label">Symptoms you commonly experience</p>
+    <div class="chip-row">
+      <div class="pill on" onclick="this.classList.toggle('on')">😣 Cramps</div>
+      <div class="pill" onclick="this.classList.toggle('on')">😮‍💨 Bloating</div>
+      <div class="pill on" onclick="this.classList.toggle('on')">😴 Fatigue</div>
+      <div class="pill" onclick="this.classList.toggle('on')">😤 Mood swings</div>
+      <div class="pill" onclick="this.classList.toggle('on')">🤕 Headaches</div>
+      <div class="pill" onclick="this.classList.toggle('on')">😬 Acne</div>
+      <div class="pill" onclick="this.classList.toggle('on')">🍫 Cravings</div>
+    </div>
+
+    <p class="field-label" style="margin-top:20px;">Dietary preferences</p>
+    <div class="chip-row">
+      <div class="pill" onclick="this.classList.toggle('on')">🥦 Vegetarian</div>
+      <div class="pill" onclick="this.classList.toggle('on')">🌱 Vegan</div>
+      <div class="pill" onclick="this.classList.toggle('on')">🌾 Gluten-free</div>
+      <div class="pill" onclick="this.classList.toggle('on')">🥛 Dairy-free</div>
+      <div class="pill on" onclick="this.classList.toggle('on')">☪️ Halal</div>
+      <div class="pill on" onclick="this.classList.toggle('on')">💰 Budget-friendly</div>
+    </div>
+
+    <p class="field-label" style="margin-top:20px;">Your main health goal</p>
+    <div class="chip-row">
+      <div class="pill on" onclick="this.classList.toggle('on')">Reduce PMS</div>
+      <div class="pill" onclick="this.classList.toggle('on')">More energy</div>
+      <div class="pill" onclick="this.classList.toggle('on')">Manage cramps</div>
+      <div class="pill" onclick="this.classList.toggle('on')">Better mood</div>
+      <div class="pill" onclick="this.classList.toggle('on')">Clear skin</div>
+      <div class="pill" onclick="this.classList.toggle('on')">General wellness</div>
+    </div>
+    <div style="height:16px;"></div>
+  </div>
+  <div class="ob-footer">
+    <button class="btn btn-rose" onclick="go('home')">Build My Plan →</button>
+  </div>
+</div>
+
+<!-- ═══════════ HOME ═══════════ -->
+<div id="home" class="screen">
+  <div class="home-header">
+    <div class="home-top-row">
+      <div>
+        <div class="greeting">Good morning,</div>
+        <div class="user-name">Alex 👋</div>
+      </div>
+      <div class="avatar">👩</div>
+    </div>
+    <div class="phase-row">
+      <div class="phase-pill" style="background:var(--rose-soft);border-color:var(--line);">
+        <span class="pp-icon">🌸</span>
+        <div><div class="pp-name" style="color:var(--ink-3);">Menstrual</div><div class="pp-sub" style="color:var(--ink-4);">Days 1–5</div></div>
+      </div>
+      <div class="phase-pill" style="background:var(--teal-soft);border-color:var(--line);">
+        <span class="pp-icon">🌿</span>
+        <div><div class="pp-name" style="color:var(--ink-3);">Follicular</div><div class="pp-sub" style="color:var(--ink-4);">Days 6–13</div></div>
+      </div>
+      <div class="phase-pill" style="background:var(--amber-soft);border-color:var(--line);">
+        <span class="pp-icon">✨</span>
+        <div><div class="pp-name" style="color:var(--ink-3);">Ovulatory</div><div class="pp-sub" style="color:var(--ink-4);">Days 14–16</div></div>
+      </div>
+      <div class="phase-pill current">
+        <span class="pp-icon">🌙</span>
+        <div><div class="pp-name">Luteal</div><div class="pp-sub">Day 21 · now</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-body home-body">
+    <!-- Check-in -->
+    <div class="checkin-banner" onclick="openSymModal()">
+      <div class="cb-icon">📝</div>
+      <div class="cb-text">
+        <h4>How are you feeling today?</h4>
+        <p>Log symptoms · updates your recs</p>
+      </div>
+      <div class="cb-arrow">›</div>
+    </div>
+
+    <!-- Cycle card -->
+    <div class="cycle-card card">
+      <div class="cycle-ring">
+        <svg width="84" height="84" viewBox="0 0 84 84">
+          <circle cx="42" cy="42" r="34" fill="none" stroke="#F0E8EC" stroke-width="7"/>
+          <circle cx="42" cy="42" r="34" fill="none" stroke="#FFD6E0" stroke-width="7"
+            stroke-dasharray="50 164" stroke-linecap="round" transform="rotate(-90 42 42)"/>
+          <circle cx="42" cy="42" r="34" fill="none" stroke="#CCFBF1" stroke-width="7"
+            stroke-dasharray="50 164" stroke-linecap="round" stroke-dashoffset="-50" transform="rotate(-90 42 42)"/>
+          <circle cx="42" cy="42" r="34" fill="none" stroke="#FED7AA" stroke-width="7"
+            stroke-dasharray="15 199" stroke-linecap="round" stroke-dashoffset="-100" transform="rotate(-90 42 42)"/>
+          <circle cx="42" cy="42" r="34" fill="none" stroke="#EDE9FE" stroke-width="7"
+            stroke-dasharray="35 179" stroke-linecap="round" stroke-dashoffset="-115" transform="rotate(-90 42 42)"/>
+        </svg>
+        <div class="ring-center">
+          <span class="rc-num">21</span>
+          <span class="rc-unit">of 28</span>
+        </div>
+      </div>
+      <div class="cycle-info">
+        <h4>Luteal Phase</h4>
+        <p class="t-body" style="font-size:13px;">7 days until your next period. Focus on serotonin-supporting foods.</p>
+        <div class="next-period-tag">🌸 Period · Jul 11</div>
+      </div>
+    </div>
+
+    <!-- Tip -->
+    <div class="tip-strip">
+      <span class="ti-icon">💡</span>
+      <span class="ti-text"><strong>Today:</strong> Eat banana + pumpkin seeds together — B6 + magnesium is the most effective PMS combo.</span>
+    </div>
+
+    <!-- Top Foods -->
+    <div class="section-row">
+      <span class="t-heading">Top Foods Today</span>
+      <button class="see-all-btn" onclick="navTo('foods')">See all →</button>
+    </div>
+    <div class="foods-scroll">
+      <div class="food-tile" onclick="openFood('Banana','🍌','B6, Tryptophan, Magnesium, Potassium','B6 is a cofactor for serotonin synthesis — the most direct PMS mood support nutrient. Ripe bananas combine B6, tryptophan and natural sugars that help drive tryptophan into the brain.','Luteal Phase · Affordable','Saging — Lakatan or Señorita varieties are highest in B6. Available everywhere.')">
+        <div class="ft-emoji">🍌</div>
+        <div class="ft-name">Banana</div>
+        <div class="ft-sub">B6 + mood</div>
+      </div>
+      <div class="food-tile" onclick="openFood('Kamote','🍠','Complex Carbs, B6, Magnesium, Beta-carotene','Kamote provides the complex carb + B6 combination that drives tryptophan into the brain for serotonin production. A Filipino PMS essential.','Luteal Phase · Affordable','Kamote — available in all PH markets. Purple kamote has additional anthocyanin antioxidants.')">
+        <div class="ft-emoji">🍠</div>
+        <div class="ft-name">Kamote</div>
+        <div class="ft-sub">Serotonin carbs</div>
+      </div>
+      <div class="food-tile" onclick="openFood('Pumpkin Seeds','🌰','Magnesium, Zinc, B6, Omega-3','One handful delivers ~20% daily magnesium. Magnesium deficiency is directly linked to PMS severity. Most women with PMS are deficient.','Phase 2 & 4 · Affordable','Sunflower seeds as local alternative; available at most supermarkets.')">
+        <div class="ft-emoji">🌰</div>
+        <div class="ft-name">Pumpkin Seeds</div>
+        <div class="ft-sub">Magnesium</div>
+      </div>
+      <div class="food-tile" onclick="openFood('Malunggay','🌿','Magnesium, Iron, Calcium, Vitamin C, Complete Protein','Philippine superfood with more magnesium than spinach per gram. Available fresh in every palengke. One of the most nutrient-dense foods in the world.','All Phases · Affordable','Malunggay — the ultimate Filipino cycle nutrition food. Use leaves in soups, sautéed, or as tea.')">
+        <div class="ft-emoji">🌿</div>
+        <div class="ft-name">Malunggay</div>
+        <div class="ft-sub">PH superfood</div>
+      </div>
+      <div class="food-tile" onclick="openFood('Dark Chocolate','🍫','Magnesium, Iron, Theobromine, Antioxidants','70%+ cacao delivers magnesium for cramp relief and theobromine for a gentle mood lift. Satisfies PMS cravings in a way that actually helps.','Phase 1 & 4 · Mid','Tablea (local cacao) is an excellent Philippine alternative — available in palengkes.')">
+        <div class="ft-emoji">🍫</div>
+        <div class="ft-name">Dark Choco</div>
+        <div class="ft-sub">Magnesium + mood</div>
+      </div>
+    </div>
+
+    <!-- Meal preview -->
+    <div class="section-row">
+      <span class="t-heading">Tonight's Dinner</span>
+      <button class="see-all-btn" onclick="navTo('meals')">See all →</button>
+    </div>
+    <div class="meal-preview" onclick="navTo('meals')">
+      <div class="meal-preview-img" style="background:linear-gradient(135deg,#FDE8F0,#FBBAD8);">
+        🍲
+        <div class="meal-phase-tag">🌙 Luteal</div>
+      </div>
+      <div class="meal-preview-body">
+        <h4>Tinolang Manok with Malunggay</h4>
+        <p>Ginger chicken soup with malunggay — a Filipino classic rich in tryptophan, B6, and magnesium.</p>
+        <div class="meal-tags">
+          <span class="meal-tag mt-nutrient">Tryptophan</span>
+          <span class="meal-tag mt-nutrient">B6</span>
+          <span class="meal-tag mt-nutrient">Magnesium</span>
+          <span class="meal-tag mt-green">Halal</span>
+        </div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="nav-btn active" onclick="navTo('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Home</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('foods',this)"><span class="nav-icon">🥗</span><span class="nav-label">Foods</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('meals',this)"><span class="nav-icon">🍽️</span><span class="nav-label">Meals</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('tracker',this)"><span class="nav-icon">📅</span><span class="nav-label">Tracker</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('profile',this)"><span class="nav-icon">👤</span><span class="nav-label">Profile</span><div class="nav-dot"></div></button>
+  </div>
+</div>
+
+<!-- ═══════════ FOODS ═══════════ -->
+<div id="foods" class="screen">
+  <div class="foods-header">
+    <p class="t-title">Food Recommendations</p>
+    <p class="t-small" style="margin-top:4px;">Luteal Phase · Cramps & Fatigue logged</p>
+    <div class="phase-tabs-row">
+      <button class="ptab" onclick="switchPtab(this)">🌸<br>Mens.</button>
+      <button class="ptab" onclick="switchPtab(this)">🌿<br>Follic.</button>
+      <button class="ptab" onclick="switchPtab(this)">✨<br>Ovul.</button>
+      <button class="ptab active" onclick="switchPtab(this)">🌙<br>Luteal</button>
+    </div>
+  </div>
+
+  <div class="scroll-body foods-body">
+    <div class="filter-row">
+      <div class="pill sm on" onclick="this.classList.toggle('on')">All</div>
+      <div class="pill sm" onclick="this.classList.toggle('on')">😣 Cramps</div>
+      <div class="pill sm on" onclick="this.classList.toggle('on')">😤 Mood</div>
+      <div class="pill sm" onclick="this.classList.toggle('on')">😴 Fatigue</div>
+      <div class="pill sm" onclick="this.classList.toggle('on')">😮‍💨 Bloating</div>
+      <div class="pill sm" onclick="this.classList.toggle('on')">🍫 Cravings</div>
+    </div>
+
+    <p class="section-label">Eat These Now</p>
+
+    <div class="frec" onclick="openFood('Sweet Potato (Kamote)','🍠','Complex Carbs, B6, Magnesium, Beta-carotene','B6 is the cofactor your body uses to convert tryptophan into serotonin. Without adequate B6, serotonin drops and PMS mood symptoms intensify. Kamote delivers both B6 and complex carbs.','Luteal Phase · Affordable','Kamote — widely available in all PH markets. Purple kamote has extra antioxidant anthocyanins.')">
+      <div class="frec-icon">🍠</div>
+      <div class="frec-body">
+        <h4>Sweet Potato (Kamote)</h4>
+        <p>B6 cofactor for serotonin; complex carbs for steady energy</p>
+        <div class="frec-tags">
+          <span class="ftag ftag-rose">B6</span>
+          <span class="ftag ftag-rose">Magnesium</span>
+          <span class="ftag ftag-purple">Mood</span>
+          <span class="ftag ftag-green">Vegan</span>
+        </div>
+      </div>
+      <span class="frec-arrow">›</span>
+    </div>
+
+    <div class="frec" onclick="openFood('Banana (Saging)','🍌','B6, Tryptophan, Potassium, Magnesium','Ripe bananas combine tryptophan (serotonin building block) with B6 (the enzyme that converts it). The natural sugars drive tryptophan into the brain, making this one of the most effective natural mood foods.','Luteal Phase · Affordable','Saging — Lakatan and Señorita varieties are highest in B6 and tryptophan.')">
+      <div class="frec-icon">🍌</div>
+      <div class="frec-body">
+        <h4>Banana (Saging)</h4>
+        <p>Tryptophan + B6 — most effective serotonin food combination</p>
+        <div class="frec-tags">
+          <span class="ftag ftag-rose">Tryptophan</span>
+          <span class="ftag ftag-rose">B6</span>
+          <span class="ftag ftag-purple">Mood</span>
+          <span class="ftag ftag-green">Vegan</span>
+        </div>
+      </div>
+      <span class="frec-arrow">›</span>
+    </div>
+
+    <div class="frec" onclick="openFood('Pumpkin Seeds','🌰','Zinc, Magnesium, B6, Omega-3','One handful of pumpkin seeds covers ~20% of your daily magnesium. Magnesium deficiency is one of the most documented drivers of PMS severity — most women with PMS are low.','Phase 2 & 4 · Affordable','Sunflower seeds as local alternative; available at most PH supermarkets and health stores.')">
+      <div class="frec-icon" style="background:var(--amber-soft);">🌰</div>
+      <div class="frec-body">
+        <h4>Pumpkin Seeds</h4>
+        <p>Highest food source of magnesium for PMS and cramp relief</p>
+        <div class="frec-tags">
+          <span class="ftag ftag-rose">Magnesium</span>
+          <span class="ftag ftag-rose">Zinc</span>
+          <span class="ftag ftag-teal">Cramps</span>
+          <span class="ftag ftag-green">Vegan</span>
+        </div>
+      </div>
+      <span class="frec-arrow">›</span>
+    </div>
+
+    <div class="frec" onclick="openFood('Chickpeas (Garbanzos)','🫘','Tryptophan, B6, Magnesium, Fiber, Protein','Double PMS action: B6 for serotonin synthesis AND fiber to prevent blood sugar crashes — crashes directly worsen PMS irritability and mood swings.','Luteal Phase · Affordable','Garbanzos — available canned in most supermarkets. Rinse before use to reduce sodium.')">
+      <div class="frec-icon" style="background:#FFF8E1;">🫘</div>
+      <div class="frec-body">
+        <h4>Chickpeas (Garbanzos)</h4>
+        <p>Dual action: B6 for mood + fiber to prevent blood sugar crashes</p>
+        <div class="frec-tags">
+          <span class="ftag ftag-rose">B6</span>
+          <span class="ftag ftag-teal">Fiber</span>
+          <span class="ftag ftag-purple">Mood</span>
+          <span class="ftag ftag-green">Vegan</span>
+        </div>
+      </div>
+      <span class="frec-arrow">›</span>
+    </div>
+
+    <div class="frec" onclick="openFood('Malunggay (Moringa)','🌿','Magnesium, Iron, Calcium, Vitamin C, Complete Protein','Philippine superfood — more magnesium than spinach, more calcium than milk, complete amino acids. Available fresh at every palengke. Best all-phase food in this entire database.','All Phases · Affordable','Malunggay is the Filipino equivalent for multiple nutrients. Use fresh leaves in soups (tinola, sinigang) or sautéed.')">
+      <div class="frec-icon" style="background:var(--green-soft);">🌿</div>
+      <div class="frec-body">
+        <h4>Malunggay (Moringa)</h4>
+        <p>Filipino superfood — more magnesium than spinach per gram</p>
+        <div class="frec-tags">
+          <span class="ftag ftag-rose">Magnesium</span>
+          <span class="ftag ftag-teal">Iron</span>
+          <span class="ftag ftag-teal">Cramps</span>
+          <span class="ftag ftag-green">Vegan</span>
+        </div>
+      </div>
+      <span class="frec-arrow">›</span>
+    </div>
+
+    <p class="section-label" style="margin-top:24px;">Limit This Week</p>
+    <div class="avoid-card">
+      <h5>⚠ Limit During Luteal Phase</h5>
+      <div class="avoid-item">
+        <span class="avoid-x">✕</span>
+        <div><div class="ai-name">Processed sugar</div><div class="ai-why">Blood sugar spikes → crashes → worsens mood swings and cravings in a feedback loop</div></div>
+      </div>
+      <div class="avoid-item">
+        <span class="avoid-x">✕</span>
+        <div><div class="ai-name">Salty & ultra-processed foods</div><div class="ai-why">Excess sodium causes water retention and worsens luteal bloating</div></div>
+      </div>
+      <div class="avoid-item">
+        <span class="avoid-x">✕</span>
+        <div><div class="ai-name">Caffeine (especially PM)</div><div class="ai-why">Depletes magnesium; worsens anxiety; disrupts restorative sleep</div></div>
+      </div>
+      <div class="avoid-item">
+        <span class="avoid-x">✕</span>
+        <div><div class="ai-name">Alcohol</div><div class="ai-why">Depletes B vitamins and magnesium — the exact nutrients you need most right now</div></div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="nav-btn" onclick="navTo('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Home</span><div class="nav-dot"></div></button>
+    <button class="nav-btn active" onclick="navTo('foods',this)"><span class="nav-icon">🥗</span><span class="nav-label">Foods</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('meals',this)"><span class="nav-icon">🍽️</span><span class="nav-label">Meals</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('tracker',this)"><span class="nav-icon">📅</span><span class="nav-label">Tracker</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('profile',this)"><span class="nav-icon">👤</span><span class="nav-label">Profile</span><div class="nav-dot"></div></button>
+  </div>
+</div>
+
+<!-- ═══════════ MEALS ═══════════ -->
+<div id="meals" class="screen">
+  <div class="meals-header">
+    <p class="t-title">Meal Ideas</p>
+    <p class="t-small" style="margin-top:4px;">Luteal Phase · July 4, 2026</p>
+    <div class="mtype-row">
+      <div class="mtab active" onclick="switchMtab(this)">All</div>
+      <div class="mtab" onclick="switchMtab(this)">🌅 Breakfast</div>
+      <div class="mtab" onclick="switchMtab(this)">☀️ Lunch</div>
+      <div class="mtab" onclick="switchMtab(this)">🌙 Dinner</div>
+      <div class="mtab" onclick="switchMtab(this)">🍎 Snack</div>
+    </div>
+  </div>
+
+  <div class="scroll-body meals-body">
+    <div class="meal-card">
+      <div class="mc-img" style="background:linear-gradient(135deg,#FFFDE7,#FFF8E1);">🥣
+        <div class="mc-type-tag">🌅 Breakfast</div>
+        <div class="mc-save">🤍</div>
+      </div>
+      <div class="mc-body">
+        <h3>Baked Kamote & Banana Oatmeal</h3>
+        <p class="mc-ing">Kamote, banana, oats, cinnamon, honey — all tryptophan and B6 rich</p>
+        <div class="mc-meta">
+          <span class="mc-meta-tag mmt-time">⏱ 15 min</span>
+          <span class="mc-meta-tag mmt-nut">B6 · Tryptophan · Magnesium</span>
+          <span class="mc-meta-tag mmt-diet">Vegan · GF</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="meal-card">
+      <div class="mc-img" style="background:linear-gradient(135deg,#E0F7FA,#B2EBF2);">🍛
+        <div class="mc-type-tag">☀️ Lunch</div>
+        <div class="mc-save">🤍</div>
+      </div>
+      <div class="mc-body">
+        <h3>Chickpea & Kalabasa Coconut Curry</h3>
+        <p class="mc-ing">Chickpeas, kalabasa, turmeric, coconut milk, kangkong, brown rice</p>
+        <div class="mc-meta">
+          <span class="mc-meta-tag mmt-time">⏱ 30 min</span>
+          <span class="mc-meta-tag mmt-nut">Tryptophan · B6 · Curcumin</span>
+          <span class="mc-meta-tag mmt-diet">Vegan · GF</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="meal-card">
+      <div class="mc-img" style="background:linear-gradient(135deg,#FCE4EC,#F8BBD0);">🍲
+        <div class="mc-type-tag">🌙 Dinner</div>
+        <div class="mc-save">❤️</div>
+      </div>
+      <div class="mc-body">
+        <h3>Tinolang Manok with Malunggay</h3>
+        <p class="mc-ing">Chicken, malunggay leaves, unripe papaya, ginger, garlic, onion</p>
+        <div class="mc-meta">
+          <span class="mc-meta-tag mmt-time">⏱ 35 min</span>
+          <span class="mc-meta-tag mmt-nut">Tryptophan · Magnesium · B6</span>
+          <span class="mc-meta-tag mmt-diet">Halal · GF · DF</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="meal-card">
+      <div class="mc-img" style="background:linear-gradient(135deg,#F3E5F5,#E1BEE7);">🍌
+        <div class="mc-type-tag">🍎 Snack</div>
+        <div class="mc-save">🤍</div>
+      </div>
+      <div class="mc-body">
+        <h3>Banana + Pumpkin Seeds + Chamomile Tea</h3>
+        <p class="mc-ing">1 ripe Lakatan banana, 1 tbsp pumpkin seeds, chamomile tea with honey</p>
+        <div class="mc-meta">
+          <span class="mc-meta-tag mmt-time">⏱ 5 min</span>
+          <span class="mc-meta-tag mmt-nut">B6 · Magnesium · Apigenin</span>
+          <span class="mc-meta-tag mmt-diet">Vegan · GF</span>
+        </div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="nav-btn" onclick="navTo('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Home</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('foods',this)"><span class="nav-icon">🥗</span><span class="nav-label">Foods</span><div class="nav-dot"></div></button>
+    <button class="nav-btn active" onclick="navTo('meals',this)"><span class="nav-icon">🍽️</span><span class="nav-label">Meals</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('tracker',this)"><span class="nav-icon">📅</span><span class="nav-label">Tracker</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('profile',this)"><span class="nav-icon">👤</span><span class="nav-label">Profile</span><div class="nav-dot"></div></button>
+  </div>
+</div>
+
+<!-- ═══════════ TRACKER ═══════════ -->
+<div id="tracker" class="screen">
+  <div class="tracker-header">
+    <p class="t-title">Cycle Tracker</p>
+    <p class="t-small" style="margin-top:4px;">Day 21 of 28 · Luteal · Next period Jul 11</p>
+  </div>
+
+  <div class="scroll-body tracker-body">
+    <div class="cal-card card">
+      <div class="cal-nav">
+        <button class="cal-nav-btn">‹</button>
+        <h4>July 2026</h4>
+        <button class="cal-nav-btn">›</button>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-wday">Su</div><div class="cal-wday">Mo</div><div class="cal-wday">Tu</div><div class="cal-wday">We</div><div class="cal-wday">Th</div><div class="cal-wday">Fr</div><div class="cal-wday">Sa</div>
+        <div class="cal-day dim">29</div><div class="cal-day dim">30</div>
+        <div class="cal-day p1">1</div><div class="cal-day p1">2</div><div class="cal-day p1">3</div><div class="cal-day p1 today">4</div><div class="cal-day p1">5</div>
+        <div class="cal-day p2">6</div><div class="cal-day p2">7</div><div class="cal-day p2">8</div><div class="cal-day p2">9</div><div class="cal-day p2">10</div><div class="cal-day p2">11</div><div class="cal-day p2">12</div>
+        <div class="cal-day p2">13</div><div class="cal-day p3">14</div><div class="cal-day p3">15</div><div class="cal-day p3">16</div><div class="cal-day p4">17</div><div class="cal-day p4">18</div><div class="cal-day p4">19</div>
+        <div class="cal-day p4">20</div><div class="cal-day p4">21</div><div class="cal-day p4">22</div><div class="cal-day p4">23</div><div class="cal-day p4">24</div><div class="cal-day p4">25</div><div class="cal-day p4">26</div>
+        <div class="cal-day p4">27</div><div class="cal-day p4">28</div><div class="cal-day p1">29</div><div class="cal-day p1">30</div><div class="cal-day p1">31</div>
+        <div class="cal-day dim">1</div><div class="cal-day dim">2</div>
+      </div>
+      <div class="cal-legend">
+        <div class="cl-item"><div class="cl-dot" style="background:#FFD6E0;"></div>Menstrual</div>
+        <div class="cl-item"><div class="cl-dot" style="background:#CCFBF1;"></div>Follicular</div>
+        <div class="cl-item"><div class="cl-dot" style="background:#FED7AA;"></div>Ovulatory</div>
+        <div class="cl-item"><div class="cl-dot" style="background:#EDE9FE;"></div>Luteal</div>
+      </div>
+    </div>
+
+    <div class="log-card card">
+      <h4>Log Today's Symptoms</h4>
+      <div class="sym-grid">
+        <div class="sym-btn on" onclick="this.classList.toggle('on')"><span class="sb-emoji">😣</span><span class="sb-label">Cramps</span></div>
+        <div class="sym-btn" onclick="this.classList.toggle('on')"><span class="sb-emoji">😮‍💨</span><span class="sb-label">Bloating</span></div>
+        <div class="sym-btn on" onclick="this.classList.toggle('on')"><span class="sb-emoji">😴</span><span class="sb-label">Fatigue</span></div>
+        <div class="sym-btn" onclick="this.classList.toggle('on')"><span class="sb-emoji">😤</span><span class="sb-label">Mood</span></div>
+        <div class="sym-btn" onclick="this.classList.toggle('on')"><span class="sb-emoji">🤕</span><span class="sb-label">Headache</span></div>
+        <div class="sym-btn" onclick="this.classList.toggle('on')"><span class="sb-emoji">🍫</span><span class="sb-label">Cravings</span></div>
+        <div class="sym-btn" onclick="this.classList.toggle('on')"><span class="sb-emoji">😬</span><span class="sb-label">Acne</span></div>
+        <div class="sym-btn" onclick="this.classList.toggle('on')"><span class="sb-emoji">😰</span><span class="sb-label">Anxiety</span></div>
+        <div class="sym-btn" onclick="this.classList.toggle('on')"><span class="sb-emoji">💪</span><span class="sb-label">Feeling Good</span></div>
+      </div>
+      <button class="btn btn-rose" style="margin-top:16px;" onclick="showToast('✓ Symptoms saved — recs updated 🌸')">Save Today's Log</button>
+    </div>
+
+    <div class="insight-card">
+      <span class="ins-icon">📊</span>
+      <span class="ins-text"><strong>Pattern spotted:</strong> You've logged cramps on Day 20–22 for the last 2 cycles. Try adding magnesium-rich foods 3 days earlier next cycle.</span>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="nav-btn" onclick="navTo('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Home</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('foods',this)"><span class="nav-icon">🥗</span><span class="nav-label">Foods</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('meals',this)"><span class="nav-icon">🍽️</span><span class="nav-label">Meals</span><div class="nav-dot"></div></button>
+    <button class="nav-btn active" onclick="navTo('tracker',this)"><span class="nav-icon">📅</span><span class="nav-label">Tracker</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('profile',this)"><span class="nav-icon">👤</span><span class="nav-label">Profile</span><div class="nav-dot"></div></button>
+  </div>
+</div>
+
+<!-- ═══════════ PROFILE ═══════════ -->
+<div id="profile" class="screen">
+  <div class="prof-header">
+    <div class="prof-row">
+      <div class="prof-avatar">👩</div>
+      <div>
+        <h2>Alex Turla</h2>
+        <p class="t-small">Member since July 2026</p>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-box"><div class="sv">28</div><div class="sl">Avg cycle</div></div>
+      <div class="stat-box"><div class="sv">Day 21</div><div class="sl">Today</div></div>
+      <div class="stat-box"><div class="sv">Jul 11</div><div class="sl">Next period</div></div>
+    </div>
+  </div>
+
+  <div class="scroll-body prof-body">
+    <div class="settings-card">
+      <div class="sg-label">My Plan</div>
+      <div class="si">
+        <div class="si-icon">🎯</div>
+        <div class="si-text"><h4>Health Goal</h4><p>Reduce PMS symptoms</p></div>
+        <span class="si-arrow">›</span>
+      </div>
+      <div class="si">
+        <div class="si-icon">🥦</div>
+        <div class="si-text"><h4>Dietary Preferences</h4><p>Halal · Budget-friendly</p></div>
+        <span class="si-arrow">›</span>
+      </div>
+      <div class="si">
+        <div class="si-icon">😣</div>
+        <div class="si-text"><h4>Common Symptoms</h4><p>Cramps · Fatigue</p></div>
+        <span class="si-arrow">›</span>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <div class="sg-label">Cycle Settings</div>
+      <div class="si">
+        <div class="si-icon">📅</div>
+        <div class="si-text"><h4>Last Period Start</h4><p>June 25, 2026</p></div>
+        <span class="si-arrow">›</span>
+      </div>
+      <div class="si">
+        <div class="si-icon">🔁</div>
+        <div class="si-text"><h4>Cycle Length</h4><p>28 days</p></div>
+        <span class="si-arrow">›</span>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <div class="sg-label">App</div>
+      <div class="si">
+        <div class="si-icon">🔔</div>
+        <div class="si-text"><h4>Notifications</h4><p>Daily check-in · Phase transitions</p></div>
+        <span class="si-arrow">›</span>
+      </div>
+      <div class="si">
+        <div class="si-icon">📚</div>
+        <div class="si-text"><h4>Education Hub</h4><p>Phase guides · Nutrient explainers</p></div>
+        <span class="si-arrow">›</span>
+      </div>
+      <div class="si">
+        <div class="si-icon" style="background:var(--rose-soft);">🌿</div>
+        <div class="si-text"><h4>Filipino Food Mode</h4><p>Local ingredients & recipes</p></div>
+        <div class="coming-soon-badge">Soon</div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="nav-btn" onclick="navTo('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Home</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('foods',this)"><span class="nav-icon">🥗</span><span class="nav-label">Foods</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('meals',this)"><span class="nav-icon">🍽️</span><span class="nav-label">Meals</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('tracker',this)"><span class="nav-icon">📅</span><span class="nav-label">Tracker</span><div class="nav-dot"></div></button>
+    <button class="nav-btn active" onclick="navTo('profile',this)"><span class="nav-icon">👤</span><span class="nav-label">Profile</span><div class="nav-dot"></div></button>
+  </div>
+</div>
+
+<!-- ═══════════ FOOD DRAWER ═══════════ -->
+<div class="drawer-overlay" id="food-drawer" onclick="closeDrawer('food-drawer',event)">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-emoji-bg" id="d-emoji">🍠</div>
+    <h3 id="d-name">Food Name</h3>
+    <p class="drawer-sub" id="d-phase">Phase · Budget</p>
+    <div class="drow">
+      <div class="dr-label">Key Nutrients</div>
+      <div class="dr-val" id="d-nutrients">—</div>
+    </div>
+    <div class="drow rose-bg">
+      <div class="dr-label">Why This Food, Right Now</div>
+      <div class="dr-val" id="d-why">—</div>
+    </div>
+    <div class="drow green-bg">
+      <div class="dr-label">🇵🇭 Filipino Equivalent</div>
+      <div class="dr-val" id="d-fil">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SYMPTOM MODAL ═══════════ -->
+<div class="drawer-overlay" id="sym-modal" onclick="closeDrawer('sym-modal',event)">
+  <div class="drawer" style="padding-bottom:28px;">
+    <div class="drawer-handle"></div>
+    <p class="t-title" style="margin-bottom:4px;">How are you feeling?</p>
+    <p class="t-small" style="margin-bottom:20px;">Tap what you're experiencing — we'll update your recs instantly.</p>
+    <div class="sym-grid">
+      <div class="sym-btn on" onclick="this.classList.toggle('on')"><span class="sb-emoji">😣</span><span class="sb-label">Cramps</span></div>
+      <div class="sym-btn" onclick="this.classList.toggle('on')"><span class="sb-emoji">😮‍💨</span><span class="sb-label">Bloating</span></div>
+      <div class="sym-btn on" onclick="this.classList.toggle('on')"><span class="sb-emoji">😴</span><span class="sb-label">Fatigue</span></div>
+      <div class="sym-btn" onclick="this.classList.toggle('on')"><span class="sb-emoji">😤</span><span class="sb-label">Mood</span></div>
+      <div class="sym-btn" onclick="this.classList.toggle('on')"><span class="sb-emoji">🤕</span><span class="sb-label">Headache</span></div>
+      <div class="sym-btn" onclick="this.classList.toggle('on')"><span class="sb-emoji">🍫</span><span class="sb-label">Cravings</span></div>
+      <div class="sym-btn" onclick="this.classList.toggle('on')"><span class="sb-emoji">😬</span><span class="sb-label">Acne</span></div>
+      <div class="sym-btn" onclick="this.classList.toggle('on')"><span class="sb-emoji">😰</span><span class="sb-label">Anxiety</span></div>
+      <div class="sym-btn" onclick="this.classList.toggle('on')"><span class="sb-emoji">💪</span><span class="sb-label">Feeling Good</span></div>
+    </div>
+    <button class="btn btn-rose" style="margin-top:20px;" onclick="saveSymptoms()">Save & Update Recs →</button>
+  </div>
+</div>
+
+<script>
+  // Navigation
+  function go(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function navTo(id, btn) {
+    go(id);
+    if (btn) {
+      const nav = btn.closest('.nav-bar');
+      nav.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  }
+
+  // Tabs
+  function switchPtab(t) {
+    t.closest('.phase-tabs-row').querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
+    t.classList.add('active');
+  }
+  function switchMtab(t) {
+    t.closest('.mtype-row').querySelectorAll('.mtab').forEach(b => b.classList.remove('active'));
+    t.classList.add('active');
+  }
+
+  // Food drawer
+  function openFood(name, emoji, nutrients, why, phase, fil) {
+    document.getElementById('d-name').textContent = name;
+    document.getElementById('d-emoji').textContent = emoji;
+    document.getElementById('d-nutrients').textContent = nutrients;
+    document.getElementById('d-why').textContent = why;
+    document.getElementById('d-phase').textContent = phase;
+    document.getElementById('d-fil').textContent = fil;
+    document.getElementById('food-drawer').classList.add('open');
+  }
+
+  function closeDrawer(id, e) {
+    if (e.target === document.getElementById(id))
+      document.getElementById(id).classList.remove('open');
+  }
+
+  // Symptom modal
+  function openSymModal() { document.getElementById('sym-modal').classList.add('open'); }
+
+  function saveSymptoms() {
+    document.getElementById('sym-modal').classList.remove('open');
+    showToast('✓ Recs updated for your symptoms 🌸');
+  }
+
+  // Toast
+  function showToast(msg) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    document.querySelector('.phone').appendChild(t);
+    setTimeout(() => t.remove(), 2600);
+  }
+</script>
+</div>
+</body>
+</html>

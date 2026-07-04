@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CycleNourish PH — Beta</title>
+<!-- Supabase JS v2 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ── */
+:root {
+  --rose:    #E11D74;
+  --rose-d:  #9D1352;
+  --rose-s:  #FDF2F8;
+  --rose-p:  #FCE7F3;
+  --ink:     #0F0A0D;
+  --ink-2:   #3D2B36;
+  --ink-3:   #8B6F7A;
+  --ink-4:   #C4A8B4;
+  --bg:      #F8F4F6;
+  --surface: #FFFFFF;
+  --line:    #EEE0E8;
+  --green:   #059669;
+  --green-s: #ECFDF5;
+  --amber:   #D97706;
+  --amber-s: #FFFBEB;
+  --red:     #DC2626;
+  --red-s:   #FEF2F2;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── SHELL ── */
+.shell {
+  max-width: 430px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--bg);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ── SCREENS ── */
+.screen {
+  display: none;
+  min-height: 100vh;
+  flex-direction: column;
+}
+.screen.active { display: flex; }
+
+/* ── SPLASH ── */
+#s-splash {
+  background: linear-gradient(160deg, #FF6FB0 0%, var(--rose) 45%, #7C3AED 100%);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 32px;
+  gap: 0;
+}
+.splash-logo { font-size: 52px; margin-bottom: 20px; }
+.splash-title {
+  font-size: 28px; font-weight: 800; color: white; letter-spacing: -0.6px;
+  margin-bottom: 10px;
+}
+.splash-sub {
+  font-size: 15px; color: rgba(255,255,255,0.82); line-height: 1.55;
+  margin-bottom: 8px; max-width: 300px;
+}
+.splash-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: white; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.8px;
+  padding: 5px 12px; border-radius: 20px;
+  margin: 16px 0 36px;
+}
+.splash-cta {
+  width: 100%; max-width: 320px;
+  background: white; color: var(--rose-d);
+  border: none; border-radius: 16px;
+  padding: 17px 0; font-size: 16px; font-weight: 700;
+  cursor: pointer; margin-bottom: 14px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.splash-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+.splash-login {
+  font-size: 14px; color: rgba(255,255,255,0.75);
+  background: none; border: none; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* ── AUTH ── */
+#s-auth {
+  padding: 0;
+}
+.auth-top {
+  background: linear-gradient(160deg, #FF6FB0 0%, var(--rose) 60%);
+  padding: 56px 28px 40px;
+  text-align: center;
+}
+.auth-top h2 { font-size: 22px; font-weight: 800; color: white; margin-bottom: 6px; }
+.auth-top p  { font-size: 14px; color: rgba(255,255,255,0.8); }
+.auth-body { padding: 28px 24px 32px; flex: 1; }
+.auth-tabs {
+  display: flex; background: var(--line); border-radius: 12px;
+  padding: 3px; margin-bottom: 24px;
+}
+.auth-tab {
+  flex: 1; padding: 9px 0; border: none; background: transparent;
+  font-size: 14px; font-weight: 600; color: var(--ink-3);
+  border-radius: 10px; cursor: pointer; transition: all 0.15s;
+}
+.auth-tab.active { background: white; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+/* ── CONSENT ── */
+#s-consent { padding: 0; }
+.consent-top {
+  background: linear-gradient(160deg, #FF6FB0, var(--rose));
+  padding: 48px 28px 32px; text-align: center;
+}
+.consent-top h2 { font-size: 22px; font-weight: 800; color: white; margin-bottom: 6px; }
+.consent-top p  { font-size: 14px; color: rgba(255,255,255,0.82); line-height: 1.5; }
+.consent-body { padding: 24px; flex: 1; overflow-y: auto; }
+
+/* ── ONBOARDING ── */
+#s-onboard { padding: 0; }
+.ob-header {
+  background: white;
+  padding: 20px 24px 0;
+  position: sticky; top: 0; z-index: 10;
+  border-bottom: 1px solid var(--line);
+}
+.ob-progress {
+  display: flex; gap: 4px; margin-bottom: 16px;
+}
+.ob-dot {
+  height: 4px; border-radius: 2px; background: var(--line); flex: 1;
+  transition: background 0.3s;
+}
+.ob-dot.done { background: var(--rose); }
+.ob-step-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.5px; color: var(--ink-4); margin-bottom: 4px;
+}
+.ob-step-title {
+  font-size: 18px; font-weight: 700; color: var(--ink); padding-bottom: 16px;
+}
+
+.ob-body { padding: 24px; flex: 1; overflow-y: auto; }
+
+/* ── HOME ── */
+#s-home { padding: 0; }
+.home-header {
+  background: linear-gradient(160deg, #FF6FB0 0%, var(--rose) 60%);
+  padding: 52px 24px 28px;
+}
+.home-header .greeting { font-size: 13px; color: rgba(255,255,255,0.75); margin-bottom: 4px; }
+.home-header h2 { font-size: 22px; font-weight: 800; color: white; margin-bottom: 16px; }
+.phase-pill-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.phase-pill-row::-webkit-scrollbar { display: none; }
+.phase-pill {
+  white-space: nowrap; padding: 6px 14px;
+  border-radius: 20px; font-size: 12px; font-weight: 600;
+  border: 1.5px solid rgba(255,255,255,0.35);
+  color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.1);
+  flex-shrink: 0;
+}
+.phase-pill.active { background: white; color: var(--rose); border-color: white; }
+
+.home-body { padding: 20px 20px 100px; flex: 1; overflow-y: auto; }
+
+.stats-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px; margin-bottom: 20px;
+}
+.stat-card {
+  background: white; border-radius: 14px; padding: 14px 12px;
+  text-align: center; border: 1.5px solid var(--line);
+}
+.stat-card .sv { font-size: 22px; font-weight: 800; color: var(--rose); }
+.stat-card .sl { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+
+.section-title {
+  font-size: 13px; font-weight: 700; color: var(--ink);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+.log-cta-card {
+  background: var(--rose); border-radius: 18px;
+  padding: 20px; display: flex; align-items: center; gap: 14px;
+  margin-bottom: 20px; cursor: pointer;
+  transition: transform 0.15s;
+}
+.log-cta-card:hover { transform: translateY(-1px); }
+.log-cta-card .lc-icon { font-size: 32px; flex-shrink: 0; }
+.log-cta-card h4 { font-size: 15px; font-weight: 700; color: white; margin-bottom: 3px; }
+.log-cta-card p  { font-size: 12px; color: rgba(255,255,255,0.8); }
+.log-cta-card .lc-arrow {
+  margin-left: auto; color: rgba(255,255,255,0.6); font-size: 20px; flex-shrink: 0;
+}
+
+.logged-card {
+  background: var(--green-s); border: 1.5px solid #6EE7B7;
+  border-radius: 18px; padding: 18px 20px;
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 20px;
+}
+.logged-card .lc-check { font-size: 28px; }
+.logged-card h4 { font-size: 14px; font-weight: 700; color: var(--green); margin-bottom: 2px; }
+.logged-card p  { font-size: 12px; color: #047857; }
+
+.tip-card {
+  background: white; border-radius: 16px; padding: 16px 18px;
+  border: 1.5px solid var(--line); margin-bottom: 12px;
+}
+.tip-card .tc-phase {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.5px; color: var(--rose); margin-bottom: 6px;
+}
+.tip-card p { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+
+.streak-card {
+  background: white; border-radius: 16px; padding: 16px 18px;
+  border: 1.5px solid var(--line); margin-bottom: 20px;
+}
+.streak-dots {
+  display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap;
+}
+.streak-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+}
+.streak-dot.logged  { background: var(--rose); color: white; }
+.streak-dot.missed  { background: var(--line); color: var(--ink-4); }
+.streak-dot.future  { background: var(--bg); color: var(--ink-4); border: 1.5px dashed var(--line); }
+.streak-dot.today   { background: var(--rose-p); color: var(--rose); border: 2px solid var(--rose); }
+
+/* ── DAILY LOG ── */
+#s-log { padding: 0; }
+.log-header {
+  background: white; padding: 20px 24px;
+  position: sticky; top: 0; z-index: 10;
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 12px;
+}
+.log-header h2 { font-size: 17px; font-weight: 700; flex: 1; }
+.log-header .lh-day {
+  font-size: 12px; font-weight: 600;
+  background: var(--rose-p); color: var(--rose);
+  padding: 4px 10px; border-radius: 8px;
+}
+.log-body { padding: 20px 24px 100px; overflow-y: auto; flex: 1; }
+
+/* ── HISTORY ── */
+#s-history { padding: 0; }
+.hist-header {
+  background: white; padding: 52px 24px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.hist-header h2 { font-size: 20px; font-weight: 700; }
+.hist-body { padding: 16px 20px 100px; overflow-y: auto; flex: 1; }
+.hist-entry {
+  background: white; border-radius: 14px; padding: 14px 16px;
+  border: 1.5px solid var(--line); margin-bottom: 10px;
+}
+.hist-entry .he-date { font-size: 12px; color: var(--ink-3); margin-bottom: 6px; }
+.hist-entry .he-phase {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.4px;
+  padding: 2px 8px; border-radius: 5px; margin-bottom: 8px;
+}
+.hist-entry .he-syms { font-size: 12px; color: var(--ink-2); }
+
+/* ── FORM ELEMENTS ── */
+.form-group { margin-bottom: 20px; }
+.form-label {
+  font-size: 13px; font-weight: 600; color: var(--ink-2);
+  margin-bottom: 8px; display: block;
+}
+.form-label span { font-weight: 400; color: var(--ink-4); margin-left: 4px; }
+.form-input {
+  width: 100%; padding: 13px 14px;
+  border: 1.5px solid var(--line); border-radius: 12px;
+  font-size: 15px; font-family: 'Inter', sans-serif;
+  background: white; color: var(--ink);
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+}
+.form-input:focus { outline: none; border-color: var(--rose); }
+.form-input::placeholder { color: var(--ink-4); }
+
+/* CHIP GRID */
+.chip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 8px 14px; border-radius: 20px;
+  border: 1.5px solid var(--line);
+  font-size: 13px; font-weight: 500; color: var(--ink-2);
+  background: white; cursor: pointer;
+  transition: all 0.15s; user-select: none;
+}
+.chip:hover { border-color: var(--rose-p); }
+.chip.selected { background: var(--rose-p); border-color: var(--rose); color: var(--rose-d); font-weight: 600; }
+.chip.selected.single { background: var(--rose); border-color: var(--rose); color: white; }
+
+/* SLIDER ROW */
+.slider-row {
+  display: flex; align-items: center; gap: 10px;
+}
+.slider-row input[type=range] {
+  flex: 1; -webkit-appearance: none; height: 6px;
+  border-radius: 3px; background: var(--line);
+  outline: none; cursor: pointer;
+}
+.slider-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--rose);
+  box-shadow: 0 2px 6px rgba(225,29,116,0.3);
+  cursor: pointer;
+}
+.slider-val {
+  min-width: 28px; text-align: center;
+  font-size: 16px; font-weight: 700; color: var(--rose);
+}
+.slider-labels {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: var(--ink-4); margin-top: 4px;
+}
+
+/* TEXTAREA */
+textarea.form-input {
+  resize: none; min-height: 80px; line-height: 1.5;
+}
+
+/* BUTTONS */
+.btn-primary {
+  width: 100%; padding: 16px;
+  background: var(--rose); color: white;
+  border: none; border-radius: 14px;
+  font-size: 16px; font-weight: 700;
+  cursor: pointer; transition: all 0.15s;
+  font-family: 'Inter', sans-serif;
+}
+.btn-primary:hover { background: var(--rose-d); }
+.btn-primary:disabled { background: var(--ink-4); cursor: not-allowed; }
+.btn-ghost {
+  background: none; border: none;
+  font-size: 14px; color: var(--ink-3);
+  cursor: pointer; padding: 8px 0;
+  font-family: 'Inter', sans-serif;
+}
+
+/* BACK BTN */
+.back-btn {
+  background: none; border: none;
+  font-size: 22px; color: var(--ink-3);
+  cursor: pointer; padding: 0; line-height: 1;
+  display: flex; align-items: center;
+}
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  background: white;
+  border-top: 1px solid var(--line);
+  display: flex;
+  padding: 8px 0 20px;
+  z-index: 100;
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+  background: none; border: none; cursor: pointer;
+  padding: 6px 0;
+}
+.nav-btn .ni { font-size: 22px; opacity: 0.35; }
+.nav-btn .nl { font-size: 10px; font-weight: 600; color: var(--ink-4); }
+.nav-btn.active .ni { opacity: 1; }
+.nav-btn.active .nl { color: var(--rose); }
+.nav-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--rose); margin: -2px auto 0;
+}
+
+/* CONSENT ITEMS */
+.consent-item {
+  display: flex; gap: 12px; margin-bottom: 16px;
+  background: white; border-radius: 14px; padding: 14px;
+  border: 1.5px solid var(--line);
+}
+.ci-icon { font-size: 20px; flex-shrink: 0; }
+.ci-body h4 { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+.ci-body p  { font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+.consent-check-row {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--rose-s); border-radius: 14px; padding: 14px;
+  border: 1.5px solid var(--rose-p); margin-bottom: 20px;
+}
+.consent-check-row input[type=checkbox] {
+  width: 18px; height: 18px; accent-color: var(--rose);
+  margin-top: 2px; flex-shrink: 0; cursor: pointer;
+}
+.consent-check-row label {
+  font-size: 13px; color: var(--ink-2); line-height: 1.5; cursor: pointer;
+}
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 90px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink); color: white;
+  padding: 12px 20px; border-radius: 12px;
+  font-size: 13px; font-weight: 600;
+  opacity: 0; pointer-events: none;
+  transition: all 0.25s; z-index: 999;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.success { background: var(--green); }
+.toast.error   { background: var(--red); }
+
+/* LOADING OVERLAY */
+.loading-overlay {
+  position: fixed; inset: 0; background: rgba(248,244,246,0.85);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px;
+  z-index: 200; display: none;
+}
+.loading-overlay.show { display: flex; }
+.spinner {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 3px solid var(--line);
+  border-top-color: var(--rose);
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* PHASE COLORS */
+.ph-menstrual { background: #FEE2E2; color: #991B1B; }
+.ph-follicular { background: #FEF9C3; color: #713F12; }
+.ph-ovulatory  { background: #DCFCE7; color: #14532D; }
+.ph-luteal     { background: #EDE9FE; color: #4C1D95; }
+
+/* DIVIDER */
+.form-divider {
+  border: none; border-top: 1px solid var(--line);
+  margin: 8px 0 20px;
+}
+
+/* SECTION CARD */
+.section-card {
+  background: white; border-radius: 16px; padding: 18px;
+  border: 1.5px solid var(--line); margin-bottom: 16px;
+}
+.section-card .sc-title {
+  font-size: 13px; font-weight: 700; color: var(--ink);
+  margin-bottom: 14px; display: flex; align-items: center; gap: 6px;
+}
+
+/* ANIM */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.screen.active { animation: fadeInUp 0.3s ease; }
+
+/* SETUP BANNER */
+.setup-banner {
+  background: var(--amber-s); border: 1.5px solid #FDE68A;
+  border-radius: 12px; padding: 12px 14px;
+  font-size: 12px; color: #78350F; line-height: 1.5;
+  margin-bottom: 16px;
+}
+.setup-banner strong { font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     SUPABASE CONFIG — fill these in after setup
+══════════════════════════════════════════════ -->
+<script>
+// ── CONFIGURE SUPABASE ──────────────────────────────────────────────
+// 1. Go to https://supabase.com → create free project
+// 2. Settings → API → copy Project URL and anon key below
+const SUPABASE_URL  = 'YOUR_SUPABASE_URL';   // e.g. https://xxxxx.supabase.co
+const SUPABASE_ANON = 'YOUR_SUPABASE_ANON_KEY';
+
+// App name shown in UI
+const APP_NAME = 'CycleNourish PH';
+// ────────────────────────────────────────────────────────────────────
+
+const IS_CONFIGURED = SUPABASE_URL !== 'YOUR_SUPABASE_URL';
+let sb, currentUser, userProfile, todayLogged = false;
+
+if (IS_CONFIGURED) {
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+}
+</script>
+
+<div class="shell">
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <p style="font-size:14px;color:var(--ink-3);">Saving…</p>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════ SPLASH ══ -->
+<div class="screen active" id="s-splash">
+  <div class="splash-logo">🌸</div>
+  <h1 class="splash-title">CycleNourish PH</h1>
+  <p class="splash-sub">Your personal AI hormone coach — food aligned to your cycle, every single day.</p>
+  <div class="splash-badge">🇵🇭 Beta — Filipinas Only</div>
+  <button class="splash-cta" onclick="go('s-auth', 'signup')">Join the Beta (Free)</button>
+  <button class="splash-login" onclick="go('s-auth', 'login')">Already joined? Log in</button>
+</div>
+
+<!-- ════════════════════════════════ AUTH ══ -->
+<div class="screen" id="s-auth">
+  <div class="auth-top">
+    <h2 id="auth-title">Create your account</h2>
+    <p>It's free. No spam. Just your cycle data.</p>
+  </div>
+  <div class="auth-body">
+
+    <div id="dev-banner" class="setup-banner" style="display:none;">
+      <strong>⚠️ Demo mode:</strong> Supabase not configured yet. Fill in SUPABASE_URL and SUPABASE_ANON_KEY at the top of this file to enable real data storage. Use the SQL schema file to create your tables.
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+      <button class="auth-tab" id="tab-login" onclick="switchTab('login')">Log In</button>
+    </div>
+
+    <div id="signup-form">
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" type="email" id="su-email" placeholder="yourname@gmail.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="su-password" placeholder="At least 8 characters" autocomplete="new-password">
+      </div>
+      <button class="btn-primary" onclick="doSignup()">Create Account →</button>
+      <p style="font-size:11px;color:var(--ink-4);text-align:center;margin-top:14px;line-height:1.5;">By continuing, you agree to our privacy policy. Your health data is yours — we never sell it.</p>
+    </div>
+
+    <div id="login-form" style="display:none;">
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" type="email" id="li-email" placeholder="yourname@gmail.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="li-password" placeholder="Your password" autocomplete="current-password">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Log In →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════ CONSENT ══ -->
+<div class="screen" id="s-consent">
+  <div class="consent-top">
+    <h2>Before we begin 🌸</h2>
+    <p>Please read how we use your cycle data. Your trust is everything.</p>
+  </div>
+  <div class="consent-body">
+    <div class="consent-item">
+      <div class="ci-icon">🔒</div>
+      <div class="ci-body">
+        <h4>Your data stays private</h4>
+        <p>Your cycle logs are stored securely. We will never sell or share identifiable data with third parties — ever.</p>
+      </div>
+    </div>
+    <div class="consent-item">
+      <div class="ci-icon">🤖</div>
+      <div class="ci-body">
+        <h4>Anonymized research use</h4>
+        <p>We may use <strong>anonymized, aggregated</strong> data (never linked to your name or email) to improve the app's food recommendations for Filipino women.</p>
+      </div>
+    </div>
+    <div class="consent-item">
+      <div class="ci-icon">🗑️</div>
+      <div class="ci-body">
+        <h4>You can delete your data anytime</h4>
+        <p>Email us and we'll delete all your records within 48 hours, no questions asked.</p>
+      </div>
+    </div>
+    <div class="consent-item">
+      <div class="ci-icon">🩺</div>
+      <div class="ci-body">
+        <h4>Not medical advice</h4>
+        <p>CycleNourish PH gives nutritional guidance, not medical advice. Always consult your OB-Gyne for health concerns.</p>
+      </div>
+    </div>
+
+    <div class="consent-check-row">
+      <input type="checkbox" id="consent-cb" onchange="toggleConsentBtn()">
+      <label for="consent-cb">I understand and agree. I consent to the storage of my cycle and nutrition data as described above, and I confirm I am 18 years old or older.</label>
+    </div>
+    <button class="btn-primary" id="consent-btn" disabled onclick="go('s-onboard')">I Agree — Let's Start →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════ ONBOARDING ══ -->
+<div class="screen" id="s-onboard">
+  <div class="ob-header">
+    <p class="ob-step-label" id="ob-step-label">Step 1 of 4</p>
+    <div class="ob-progress" id="ob-progress">
+      <div class="ob-dot done" id="ob-dot-1"></div>
+      <div class="ob-dot" id="ob-dot-2"></div>
+      <div class="ob-dot" id="ob-dot-3"></div>
+      <div class="ob-dot" id="ob-dot-4"></div>
+    </div>
+    <p class="ob-step-title" id="ob-step-title">Tell us about you</p>
+  </div>
+  <div class="ob-body" id="ob-body">
+    <!-- injected per step -->
+  </div>
+</div>
+
+<!-- ══════════════════════════════ HOME ══ -->
+<div class="screen" id="s-home">
+  <div class="home-header">
+    <p class="greeting" id="home-greeting">Good morning</p>
+    <h2 id="home-name">Welcome back 🌸</h2>
+    <div class="phase-pill-row">
+      <div class="phase-pill" id="pp-menstrual">🩸 Menstrual</div>
+      <div class="phase-pill" id="pp-follicular">🌱 Follicular</div>
+      <div class="phase-pill" id="pp-ovulatory">✨ Ovulatory</div>
+      <div class="phase-pill" id="pp-luteal">🌙 Luteal</div>
+    </div>
+  </div>
+  <div class="home-body">
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="sv" id="stat-day">—</div><div class="sl">Cycle Day</div></div>
+      <div class="stat-card"><div class="sv" id="stat-streak">0</div><div class="sl">Day Streak</div></div>
+      <div class="stat-card"><div class="sv" id="stat-logs">0</div><div class="sl">Total Logs</div></div>
+    </div>
+
+    <div id="log-cta-area">
+      <!-- injected: log CTA or "already logged" -->
+    </div>
+
+    <div class="streak-card">
+      <p class="section-title">This Month</p>
+      <div class="streak-dots" id="streak-dots">
+        <!-- injected -->
+      </div>
+    </div>
+
+    <p class="section-title">Today's Focus</p>
+    <div id="phase-tips">
+      <!-- injected based on phase -->
+    </div>
+
+  </div>
+  <nav class="bottom-nav" id="nav-home">
+    <button class="nav-btn active" onclick="navTo('s-home',this)"><span class="ni">🏠</span><span class="nl">Home</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('s-log',this)"><span class="ni">📝</span><span class="nl">Log</span></button>
+    <button class="nav-btn" onclick="navTo('s-history',this)"><span class="ni">📊</span><span class="nl">History</span></button>
+  </nav>
+</div>
+
+<!-- ═════════════════════════ DAILY LOG ══ -->
+<div class="screen" id="s-log">
+  <div class="log-header">
+    <button class="back-btn" onclick="navTo('s-home', document.querySelector('.nav-btn'))">←</button>
+    <h2>Today's Log</h2>
+    <div class="lh-day" id="log-day-badge">Day —</div>
+  </div>
+  <div class="log-body">
+
+    <div class="section-card">
+      <p class="sc-title">🩸 How's your body feeling?</p>
+      <p class="form-label">Physical symptoms <span>(tap all that apply)</span></p>
+      <div class="chip-grid" id="chips-physical">
+        <div class="chip" onclick="toggleChip(this,'physical')">Cramps</div>
+        <div class="chip" onclick="toggleChip(this,'physical')">Bloating</div>
+        <div class="chip" onclick="toggleChip(this,'physical')">Fatigue</div>
+        <div class="chip" onclick="toggleChip(this,'physical')">Headache</div>
+        <div class="chip" onclick="toggleChip(this,'physical')">Acne / Breakouts</div>
+        <div class="chip" onclick="toggleChip(this,'physical')">Breast tenderness</div>
+        <div class="chip" onclick="toggleChip(this,'physical')">Back pain</div>
+        <div class="chip" onclick="toggleChip(this,'physical')">Nausea</div>
+        <div class="chip" onclick="toggleChip(this,'physical')">Feeling great 💪</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <p class="sc-title">💭 How's your mood?</p>
+      <div class="chip-grid" id="chips-mood">
+        <div class="chip" onclick="toggleChip(this,'mood')">Anxious</div>
+        <div class="chip" onclick="toggleChip(this,'mood')">Irritable</div>
+        <div class="chip" onclick="toggleChip(this,'mood')">Low mood</div>
+        <div class="chip" onclick="toggleChip(this,'mood')">Foggy brain</div>
+        <div class="chip" onclick="toggleChip(this,'mood')">Calm</div>
+        <div class="chip" onclick="toggleChip(this,'mood')">Motivated</div>
+        <div class="chip" onclick="toggleChip(this,'mood')">Happy 😊</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <p class="sc-title">⚡ Energy & Sleep</p>
+      <div class="form-group">
+        <label class="form-label">Energy level today</label>
+        <div class="slider-row">
+          <span style="font-size:16px;">😴</span>
+          <input type="range" min="1" max="5" value="3" id="sl-energy" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">3</span>
+          <span style="font-size:16px;">⚡</span>
+        </div>
+        <div class="slider-labels"><span>Very low</span><span>High</span></div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label">Sleep last night</label>
+        <div class="chip-grid" id="chips-sleep">
+          <div class="chip" onclick="toggleChip(this,'sleep',true)">😫 Poor</div>
+          <div class="chip" onclick="toggleChip(this,'sleep',true)">😐 Okay</div>
+          <div class="chip" onclick="toggleChip(this,'sleep',true)">😴 Good</div>
+          <div class="chip" onclick="toggleChip(this,'sleep',true)">🌟 Great</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <p class="sc-title">🍽️ What did you eat today?</p>
+      <div class="form-group">
+        <label class="form-label">Foods eaten <span>(anything — no judgment!)</span></label>
+        <textarea class="form-input" id="foods-text" placeholder="e.g. sinaing na bangus, saging, kanin, malunggay soup…" rows="3"></textarea>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label">Did you try a food we recommended?</label>
+        <div class="chip-grid" id="chips-rec">
+          <div class="chip" onclick="toggleChip(this,'rec',true)">✅ Yes</div>
+          <div class="chip" onclick="toggleChip(this,'rec',true)">❌ No</div>
+          <div class="chip" onclick="toggleChip(this,'rec',true)">🤷 First time logging</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <p class="sc-title">✏️ Anything else?</p>
+      <textarea class="form-input" id="log-notes" placeholder="Optional — tell us anything. How your day went, a craving you had, something you noticed about your body…" rows="3"></textarea>
+    </div>
+
+    <button class="btn-primary" onclick="saveLog()">Save Today's Log 🌸</button>
+    <p style="font-size:11px;color:var(--ink-4);text-align:center;margin-top:10px;">Takes ~90 seconds. Every log makes your recommendations smarter.</p>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn" onclick="navTo('s-home', document.querySelectorAll('.nav-btn')[0])"><span class="ni">🏠</span><span class="nl">Home</span></button>
+    <button class="nav-btn active" onclick="navTo('s-log',this)"><span class="ni">📝</span><span class="nl">Log</span><div class="nav-dot"></div></button>
+    <button class="nav-btn" onclick="navTo('s-history',this)"><span class="ni">📊</span><span class="nl">History</span></button>
+  </nav>
+</div>
+
+<!-- ══════════════════════════ HISTORY ══ -->
+<div class="screen" id="s-history">
+  <div class="hist-header">
+    <h2>Your Cycle History</h2>
+  </div>
+  <div class="hist-body" id="history-list">
+    <p style="color:var(--ink-3);font-size:14px;text-align:center;margin-top:32px;">Log a few days to see your history here.</p>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn" onclick="navTo('s-home', document.querySelectorAll('.nav-btn')[0])"><span class="ni">🏠</span><span class="nl">Home</span></button>
+    <button class="nav-btn" onclick="navTo('s-log',this)"><span class="ni">📝</span><span class="nl">Log</span></button>
+    <button class="nav-btn active" onclick="navTo('s-history',this)"><span class="ni">📊</span><span class="nl">History</span><div class="nav-dot"></div></button>
+  </nav>
+</div>
+
+</div><!-- /shell -->
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+
+// ── APP STATE ──────────────────────────────
+const state = {
+  authMode: 'signup',
+  obStep: 1,
+  obData: {},
+  chipState: { physical:[], mood:[], sleep:[], rec:[] },
+  logs: [],           // loaded from Supabase or localStorage
+  profile: null
+};
+
+// Demo mode: use localStorage when Supabase not configured
+const DEMO = !IS_CONFIGURED;
+
+// ── NAVIGATION ────────────────────────────
+function go(screenId, param) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(screenId);
+  if (target) target.classList.add('active');
+
+  if (screenId === 's-auth' && param) switchTab(param);
+  if (screenId === 's-onboard') renderObStep(1);
+  if (screenId === 's-home') renderHome();
+  if (screenId === 's-history') renderHistory();
+
+  window.scrollTo(0,0);
+}
+
+function navTo(screenId, btn) {
+  go(screenId);
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) {
+    btn.classList.add('active');
+    if (!btn.querySelector('.nav-dot')) {
+      const dot = document.createElement('div');
+      dot.className = 'nav-dot';
+      btn.appendChild(dot);
+    }
+  }
+}
+
+// ── AUTH ──────────────────────────────────
+function switchTab(mode) {
+  state.authMode = mode;
+  document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
+  document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+  document.getElementById('signup-form').style.display = mode === 'signup' ? '' : 'none';
+  document.getElementById('login-form').style.display  = mode === 'login'  ? '' : 'none';
+  document.getElementById('auth-title').textContent =
+    mode === 'signup' ? 'Create your account' : 'Welcome back 🌸';
+  if (DEMO) document.getElementById('dev-banner').style.display = '';
+}
+
+async function doSignup() {
+  const email = document.getElementById('su-email').value.trim();
+  const pass  = document.getElementById('su-password').value;
+  if (!email || pass.length < 8) { showToast('Enter a valid email and 8+ char password', 'error'); return; }
+
+  if (DEMO) { demoLogin(email); return; }
+
+  showLoading(true);
+  const { data, error } = await sb.auth.signUp({ email, password: pass });
+  showLoading(false);
+  if (error) { showToast(error.message, 'error'); return; }
+  currentUser = data.user;
+  checkAndRoute();
+}
+
+async function doLogin() {
+  const email = document.getElementById('li-email').value.trim();
+  const pass  = document.getElementById('li-password').value;
+  if (!email || !pass) { showToast('Fill in both fields', 'error'); return; }
+
+  if (DEMO) { demoLogin(email); return; }
+
+  showLoading(true);
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+  showLoading(false);
+  if (error) { showToast(error.message, 'error'); return; }
+  currentUser = data.user;
+  checkAndRoute();
+}
+
+function demoLogin(email) {
+  currentUser = { id: 'demo-' + Date.now(), email };
+  const saved = localStorage.getItem('cn_profile');
+  if (saved) {
+    state.profile = JSON.parse(saved);
+    state.logs = JSON.parse(localStorage.getItem('cn_logs') || '[]');
+    go('s-home');
+  } else {
+    go('s-consent');
+  }
+}
+
+async function checkAndRoute() {
+  if (DEMO) return;
+  showLoading(true);
+  const { data } = await sb.from('beta_users').select('*').eq('user_id', currentUser.id).single();
+  showLoading(false);
+  if (data) {
+    state.profile = data;
+    await loadLogs();
+    go('s-home');
+  } else {
+    go('s-consent');
+  }
+}
+
+// ── CONSENT ───────────────────────────────
+function toggleConsentBtn() {
+  document.getElementById('consent-btn').disabled = !document.getElementById('consent-cb').checked;
+}
+
+// ── ONBOARDING ────────────────────────────
+const OB_STEPS = [
+  {
+    label: 'Step 1 of 4', title: '👋 Tell us about you',
+    render: () => `
+      <div class="form-group">
+        <label class="form-label">Your first name</label>
+        <input class="form-input" type="text" id="ob-name" placeholder="e.g. Maria" value="${state.obData.name||''}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Age</label>
+        <input class="form-input" type="number" id="ob-age" placeholder="e.g. 27" min="18" max="50" value="${state.obData.age||''}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Where in the Philippines?</label>
+        <select class="form-input" id="ob-region">
+          <option value="">Select region…</option>
+          ${['Metro Manila','Cebu','Davao','Iloilo','Cagayan de Oro','Batangas','Pampanga','Laguna','Quezon City','Other NCR','Luzon (outside NCR)','Visayas','Mindanao'].map(r=>`<option value="${r}" ${state.obData.region===r?'selected':''}>${r}</option>`).join('')}
+        </select>
+      </div>
+    `,
+    save: () => {
+      const name = document.getElementById('ob-name').value.trim();
+      const age  = document.getElementById('ob-age').value;
+      const region = document.getElementById('ob-region').value;
+      if (!name || !age || !region) { showToast('Please fill in all fields', 'error'); return false; }
+      state.obData.name = name; state.obData.age = parseInt(age); state.obData.region = region;
+      return true;
+    }
+  },
+  {
+    label: 'Step 2 of 4', title: '🌙 Your cycle',
+    render: () => `
+      <div class="form-group">
+        <label class="form-label">When did your last period start?</label>
+        <input class="form-input" type="date" id="ob-last-period" value="${state.obData.last_period||''}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">How long is your typical cycle? <span>(day 1 to next day 1)</span></label>
+        <select class="form-input" id="ob-cycle-length">
+          <option value="">Select…</option>
+          ${[21,22,23,24,25,26,27,28,29,30,31,32,33,34,35].map(n=>`<option value="${n}" ${state.obData.cycle_length===n?'selected':''}>${n} days</option>`).join('')}
+          <option value="0" ${state.obData.cycle_length===0?'selected':''}>Irregular / not sure</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">How long is your period usually?</label>
+        <select class="form-input" id="ob-period-days">
+          <option value="">Select…</option>
+          ${[2,3,4,5,6,7,8].map(n=>`<option value="${n}" ${state.obData.period_days===n?'selected':''}>${n} days</option>`).join('')}
+        </select>
+      </div>
+    `,
+    save: () => {
+      const lp = document.getElementById('ob-last-period').value;
+      const cl = document.getElementById('ob-cycle-length').value;
+      const pd = document.getElementById('ob-period-days').value;
+      if (!lp || cl === '' || !pd) { showToast('Please fill in all fields', 'error'); return false; }
+      state.obData.last_period = lp; state.obData.cycle_length = parseInt(cl); state.obData.period_days = parseInt(pd);
+      return true;
+    }
+  },
+  {
+    label: 'Step 3 of 4', title: '💪 Your health goals',
+    render: () => `
+      <p class="form-label">What brings you here? <span>(tap all that apply)</span></p>
+      <div class="chip-grid">
+        ${['Reduce PMS symptoms','More energy throughout the cycle','Manage cramps','Clearer skin','Better mood balance','Understand my cycle better','Lose weight healthily','General wellness'].map(g=>`
+          <div class="chip ${(state.obData.goals||[]).includes(g)?'selected':''}" onclick="toggleObChip(this,'goals')">${g}</div>
+        `).join('')}
+      </div>
+      <hr class="form-divider" style="margin-top:20px;">
+      <p class="form-label" style="margin-top:4px;">Which symptoms bother you most? <span>(tap all that apply)</span></p>
+      <div class="chip-grid">
+        ${['Cramps','Bloating','Fatigue','Mood swings','Headaches','Acne','Anxiety','Food cravings','Back pain','Heavy flow'].map(s=>`
+          <div class="chip ${(state.obData.top_symptoms||[]).includes(s)?'selected':''}" onclick="toggleObChip(this,'top_symptoms')">${s}</div>
+        `).join('')}
+      </div>
+    `,
+    save: () => {
+      if (!(state.obData.goals||[]).length) { showToast('Select at least one goal', 'error'); return false; }
+      return true;
+    }
+  },
+  {
+    label: 'Step 4 of 4', title: '🍽️ Dietary preferences',
+    render: () => `
+      <p class="form-label">Any dietary restrictions? <span>(tap all that apply)</span></p>
+      <div class="chip-grid">
+        ${['Vegetarian','Vegan','Halal','Gluten-free','Dairy-free','No shellfish','None'].map(d=>`
+          <div class="chip ${(state.obData.dietary||[]).includes(d)?'selected':''}" onclick="toggleObChip(this,'dietary')">${d}</div>
+        `).join('')}
+      </div>
+      <hr class="form-divider" style="margin-top:20px;">
+      <p class="form-label">Budget for meals?</p>
+      <div class="chip-grid">
+        ${['Piso-wise (tight budget)','Moderate (₱200–400/meal)','Flexible (any price)'].map(b=>`
+          <div class="chip ${state.obData.budget===b?'selected single':''}" onclick="toggleObChip(this,'budget',true)">${b}</div>
+        `).join('')}
+      </div>
+      <hr class="form-divider" style="margin-top:20px;">
+      <p class="form-label">How do you feel about Filipino food?</p>
+      <div class="chip-grid">
+        ${['Love it — mostly Filipino food','Mix of Filipino and Western','Mostly international food'].map(f=>`
+          <div class="chip ${state.obData.food_culture===f?'selected single':''}" onclick="toggleObChip(this,'food_culture',true)">${f}</div>
+        `).join('')}
+      </div>
+    `,
+    save: () => {
+      if (!state.obData.budget) { showToast('Select a budget option', 'error'); return false; }
+      return true;
+    }
+  }
+];
+
+let currentObStep = 1;
+
+function renderObStep(step) {
+  currentObStep = step;
+  const s = OB_STEPS[step-1];
+  document.getElementById('ob-step-label').textContent = s.label;
+  document.getElementById('ob-step-title').textContent = s.title;
+  document.querySelectorAll('.ob-dot').forEach((d,i) => d.classList.toggle('done', i < step));
+  document.getElementById('ob-body').innerHTML = s.render() + `
+    <div style="margin-top:28px;">
+      <button class="btn-primary" onclick="obNext()">${step < 4 ? 'Continue →' : 'Start My Journey 🌸'}</button>
+      ${step > 1 ? `<button class="btn-ghost" style="display:block;margin:10px auto 0;" onclick="renderObStep(${step-1})">← Back</button>` : ''}
+    </div>
+  `;
+}
+
+function toggleObChip(el, key, single=false) {
+  if (single) {
+    el.closest('.chip-grid').querySelectorAll('.chip').forEach(c => c.classList.remove('selected','selected single'));
+    el.classList.add('selected','single');
+    state.obData[key] = el.textContent.trim();
+  } else {
+    el.classList.toggle('selected');
+    if (!state.obData[key]) state.obData[key] = [];
+    const val = el.textContent.trim();
+    if (el.classList.contains('selected')) {
+      if (!state.obData[key].includes(val)) state.obData[key].push(val);
+    } else {
+      state.obData[key] = state.obData[key].filter(v => v !== val);
+    }
+  }
+}
+
+async function obNext() {
+  const ok = OB_STEPS[currentObStep-1].save();
+  if (!ok) return;
+  if (currentObStep < 4) { renderObStep(currentObStep+1); return; }
+  // Save profile
+  await saveProfile();
+}
+
+async function saveProfile() {
+  showLoading(true);
+  const profile = {
+    user_id:      currentUser?.id || 'demo',
+    email:        currentUser?.email || 'demo@demo.com',
+    name:         state.obData.name,
+    age:          state.obData.age,
+    region:       state.obData.region,
+    last_period:  state.obData.last_period,
+    cycle_length: state.obData.cycle_length || 28,
+    period_days:  state.obData.period_days || 5,
+    goals:        state.obData.goals || [],
+    top_symptoms: state.obData.top_symptoms || [],
+    dietary_prefs: state.obData.dietary || [],
+    budget:       state.obData.budget || '',
+    food_culture: state.obData.food_culture || '',
+    consented_at: new Date().toISOString(),
+    joined_at:    new Date().toISOString()
+  };
+
+  if (DEMO) {
+    localStorage.setItem('cn_profile', JSON.stringify(profile));
+    state.profile = profile;
+    showLoading(false);
+    go('s-home');
+    return;
+  }
+
+  const { error } = await sb.from('beta_users').upsert(profile);
+  showLoading(false);
+  if (error) { showToast('Save error: ' + error.message, 'error'); return; }
+  state.profile = profile;
+  go('s-home');
+}
+
+// ── HOME RENDER ───────────────────────────
+function renderHome() {
+  const p = state.profile;
+  if (!p) return;
+
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('home-greeting').textContent = greet;
+  document.getElementById('home-name').textContent = `${p.name} 🌸`;
+
+  const { day, phase } = getCycleInfo(p);
+  document.getElementById('stat-day').textContent = day || '?';
+  document.getElementById('stat-streak').textContent = calcStreak();
+  document.getElementById('stat-logs').textContent = state.logs.length;
+  document.getElementById('log-day-badge').textContent = `Day ${day || '?'}`;
+
+  // phase pills
+  ['menstrual','follicular','ovulatory','luteal'].forEach(ph => {
+    document.getElementById(`pp-${ph}`).classList.toggle('active', phase === ph);
+  });
+
+  // log CTA
+  const today = todayStr();
+  const alreadyLogged = state.logs.some(l => l.log_date === today);
+  document.getElementById('log-cta-area').innerHTML = alreadyLogged
+    ? `<div class="logged-card"><div class="lc-check">✅</div><div><h4>Today's log saved!</h4><p>Come back tomorrow. Your streak is growing.</p></div></div>`
+    : `<div class="log-cta-card" onclick="navTo('s-log', document.querySelectorAll('.nav-btn')[1])">
+        <div class="lc-icon">📝</div>
+        <div><h4>Log today's symptoms</h4><p>Takes ~90 seconds. Keeps your streak alive.</p></div>
+        <div class="lc-arrow">→</div>
+       </div>`;
+
+  // streak dots (last 14 days)
+  const dots = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = d.toISOString().split('T')[0];
+    const logged = state.logs.some(l => l.log_date === ds);
+    const isToday = ds === today;
+    const cls = isToday ? 'today' : logged ? 'logged' : 'missed';
+    dots.push(`<div class="streak-dot ${cls}">${d.getDate()}</div>`);
+  }
+  document.getElementById('streak-dots').innerHTML = dots.join('');
+
+  // phase tips
+  const tips = PHASE_TIPS[phase] || PHASE_TIPS.follicular;
+  document.getElementById('phase-tips').innerHTML = tips.map(t => `
+    <div class="tip-card">
+      <p class="tc-phase">${phaseLabel(phase)}</p>
+      <p>${t}</p>
+    </div>
+  `).join('');
+}
+
+// ── DAILY LOG SAVE ────────────────────────
+async function saveLog() {
+  const today = todayStr();
+  const alreadyLogged = state.logs.some(l => l.log_date === today);
+  if (alreadyLogged) { showToast('Already logged today!', 'error'); return; }
+
+  const { day, phase } = getCycleInfo(state.profile);
+  const log = {
+    user_id:       currentUser?.id || 'demo',
+    log_date:      today,
+    cycle_day:     day,
+    phase:         phase,
+    physical_syms: getSelected('chips-physical'),
+    mood_syms:     getSelected('chips-mood'),
+    sleep:         getSelected('chips-sleep')[0] || null,
+    energy:        parseInt(document.getElementById('sl-energy').value),
+    foods_text:    document.getElementById('foods-text').value.trim(),
+    followed_rec:  getSelected('chips-rec')[0] || null,
+    notes:         document.getElementById('log-notes').value.trim(),
+    logged_at:     new Date().toISOString()
+  };
+
+  showLoading(true);
+  if (!DEMO) {
+    const { error } = await sb.from('daily_logs').insert(log);
+    if (error) { showLoading(false); showToast('Save error: ' + error.message, 'error'); return; }
+  }
+  state.logs.unshift(log);
+  if (DEMO) localStorage.setItem('cn_logs', JSON.stringify(state.logs));
+  showLoading(false);
+  showToast('Log saved! 🌸', 'success');
+
+  // reset chips
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected','single'));
+  state.chipState = { physical:[], mood:[], sleep:[], rec:[] };
+  document.getElementById('foods-text').value = '';
+  document.getElementById('log-notes').value = '';
+  document.getElementById('sl-energy').value = 3;
+  document.querySelector('#sl-energy + .slider-val').textContent = '3';
+
+  setTimeout(() => navTo('s-home', document.querySelector('.nav-btn')), 800);
+}
+
+// ── HISTORY RENDER ────────────────────────
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  if (!state.logs.length) {
+    list.innerHTML = `<p style="color:var(--ink-3);font-size:14px;text-align:center;margin-top:32px;">No logs yet. Start logging to see your history here.</p>`;
+    return;
+  }
+  list.innerHTML = state.logs.slice(0, 30).map(l => `
+    <div class="hist-entry">
+      <p class="he-date">${formatDate(l.log_date)} · Day ${l.cycle_day||'?'}</p>
+      <span class="he-phase ph-${l.phase}">${phaseLabel(l.phase)}</span>
+      <p class="he-syms">${[...(l.physical_syms||[]), ...(l.mood_syms||[])].join(', ') || 'No symptoms logged'}</p>
+      ${l.foods_text ? `<p style="font-size:12px;color:var(--ink-3);margin-top:6px;">🍽️ ${l.foods_text.substring(0,80)}${l.foods_text.length>80?'…':''}</p>` : ''}
+    </div>
+  `).join('');
+}
+
+// ── HELPERS ───────────────────────────────
+function getCycleInfo(profile) {
+  if (!profile?.last_period) return { day: null, phase: 'follicular' };
+  const start = new Date(profile.last_period);
+  const today = new Date();
+  const diff  = Math.floor((today - start) / 86400000);
+  const cl    = profile.cycle_length || 28;
+  const day   = (diff % cl) + 1;
+  const pd    = profile.period_days || 5;
+
+  let phase = 'luteal';
+  if (day <= pd)       phase = 'menstrual';
+  else if (day <= 13)  phase = 'follicular';
+  else if (day <= 16)  phase = 'ovulatory';
+  return { day, phase };
+}
+
+function calcStreak() {
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = d.toISOString().split('T')[0];
+    if (state.logs.some(l => l.log_date === ds)) streak++;
+    else if (i > 0) break;
+  }
+  return streak;
+}
+
+function getSelected(containerId) {
+  return [...document.querySelectorAll(`#${containerId} .chip.selected`)]
+    .map(c => c.textContent.replace(/^[^\w\s]/,'').trim());
+}
+
+function toggleChip(el, key, single=false) {
+  if (single) {
+    el.closest('.chip-grid').querySelectorAll('.chip').forEach(c => c.classList.remove('selected','single'));
+    el.classList.add('selected', 'single');
+  } else {
+    el.classList.toggle('selected');
+  }
+}
+
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+
+function formatDate(ds) {
+  if (!ds) return '';
+  const d = new Date(ds + 'T00:00:00');
+  return d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function phaseLabel(phase) {
+  return { menstrual:'🩸 Menstrual', follicular:'🌱 Follicular', ovulatory:'✨ Ovulatory', luteal:'🌙 Luteal' }[phase] || phase;
+}
+
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function showLoading(show) {
+  document.getElementById('loading').classList.toggle('show', show);
+}
+
+async function loadLogs() {
+  if (DEMO) { state.logs = JSON.parse(localStorage.getItem('cn_logs')||'[]'); return; }
+  const { data } = await sb.from('daily_logs')
+    .select('*').eq('user_id', currentUser.id)
+    .order('log_date', { ascending: false }).limit(90);
+  state.logs = data || [];
+}
+
+// ── PHASE TIPS ────────────────────────────
+const PHASE_TIPS = {
+  menstrual: [
+    "🩸 <strong>Iron is your best friend today.</strong> Malunggay, kangkong, and dinuguan are iron-rich foods that help replace what you're losing. Pair with Vitamin C (calamansi juice) for better absorption.",
+    "🌊 <strong>Warm, comforting food helps cramps.</strong> Ginger tea, warm soups like sinigang, and dark chocolate (tablea!) can reduce prostaglandins — the hormone causing cramps."
+  ],
+  follicular: [
+    "🌱 <strong>Your energy is rising — fuel it right.</strong> Focus on protein (eggs, fish, chicken) and complex carbs (brown rice, kamote) to support the energy surge of your follicular phase.",
+    "✨ <strong>Phytoestrogen foods support healthy estrogen levels.</strong> Tokwa, miso, and flaxseeds are great this week. Your skin and mood are typically at their best right now."
+  ],
+  ovulatory: [
+    "✨ <strong>Your peak performance window.</strong> High-fiber foods (vegetables, fruits) help process excess estrogen. This is a great time for lighter, anti-inflammatory meals.",
+    "🌿 <strong>Load up on antioxidants.</strong> Colorful vegetables, berries, and green tea protect egg quality and reduce oxidative stress during ovulation."
+  ],
+  luteal: [
+    "🌙 <strong>Magnesium is key right now.</strong> Dark chocolate (tablea!), pumpkin seeds, and banana help with PMS mood symptoms and cramps. Aim for magnesium-rich foods daily.",
+    "🧠 <strong>Complex carbs reduce cravings.</strong> Brown rice, kamote, and oats stabilize serotonin levels and reduce the sugar crashes that make luteal phase mood harder. Avoid the vendo machine."
+  ]
+};
+
+// ── INIT ──────────────────────────────────
+window.addEventListener('DOMContentLoaded', async () => {
+  if (DEMO) return; // show splash in demo
+  showLoading(true);
+  const { data: { session } } = await sb.auth.getSession();
+  showLoading(false);
+  if (session?.user) {
+    currentUser = session.user;
+    checkAndRoute();
+  }
+});
+</script>
+</body>
+</html>
