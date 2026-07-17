@@ -1042,18 +1042,36 @@ function renderObStep(step) {
 
 function toggleObChip(el, key, single=false) {
   if (single) {
-    el.closest('.chip-grid').querySelectorAll('.chip').forEach(c => c.classList.remove('selected','selected single'));
+    el.closest('.chip-grid').querySelectorAll('.chip').forEach(c => c.classList.remove('selected','single'));
     el.classList.add('selected','single');
     state.obData[key] = el.textContent.trim();
-  } else {
+    return;
+  }
+
+  const grid = el.closest('.chip-grid');
+  const val = el.textContent.trim();
+  if (!state.obData[key]) state.obData[key] = [];
+
+  if (key === 'dietary' && val === 'None') {
+    // "None" is exclusive: selecting it clears every other restriction
+    grid.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
     el.classList.toggle('selected');
-    if (!state.obData[key]) state.obData[key] = [];
-    const val = el.textContent.trim();
-    if (el.classList.contains('selected')) {
-      if (!state.obData[key].includes(val)) state.obData[key].push(val);
-    } else {
-      state.obData[key] = state.obData[key].filter(v => v !== val);
-    }
+    state.obData[key] = el.classList.contains('selected') ? ['None'] : [];
+    return;
+  }
+
+  if (key === 'dietary') {
+    // Picking any specific restriction cancels "None"
+    const noneChip = [...grid.querySelectorAll('.chip')].find(c => c.textContent.trim() === 'None');
+    if (noneChip) noneChip.classList.remove('selected');
+    state.obData[key] = state.obData[key].filter(v => v !== 'None');
+  }
+
+  el.classList.toggle('selected');
+  if (el.classList.contains('selected')) {
+    if (!state.obData[key].includes(val)) state.obData[key].push(val);
+  } else {
+    state.obData[key] = state.obData[key].filter(v => v !== val);
   }
 }
 
